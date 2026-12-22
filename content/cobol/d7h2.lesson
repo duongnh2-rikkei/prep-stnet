@@ -1,0 +1,99 @@
+@@theory
+<h2>Cách tiếp cận một bài toán</h2>
+<ol><li><strong>Đầu vào</strong>: có những dữ liệu gì, theo thứ tự nào, lớn nhất bao nhiêu?</li>
+<li><strong>Đầu ra</strong>: định dạng từng dòng chính xác ra sao?</li>
+<li><strong>Khai báo</strong> biến tính toán đủ rộng và biến in riêng.</li>
+<li><strong>Chia đoạn</strong>: khởi tạo, xử lý một người, in tổng.</li>
+<li><strong>Kiểm tra</strong> với dữ liệu có và không có tăng ca.</li></ol>
+<pre><code>       MAIN-PARA.
+           ACCEPT WS-SO-NV.
+           PERFORM XU-LY-MOT-NGUOI WS-SO-NV TIMES.
+           PERFORM IN-TONG.
+           STOP RUN.</code></pre>
+<p>Ước lượng kích thước: tối đa 999 giờ × đơn giá 9999 × 1.5 vẫn dưới 15 triệu, nên biến lương cần ít nhất 8 chữ số. Bài này dùng dữ liệu nhỏ hơn, nhưng thói quen tính trước giúp tránh mất chữ số.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#PERFORM|GnuCOBOL Programmer's Guide: PERFORM
+https://github.com/openmainframeproject/cobol-programming-course/tree/master/COBOL%20Programming%20Course%20%232%20-%20Learning%20COBOL|Open Mainframe Project: COBOL Course #2, Learning COBOL
+@@task
+<p>Dòng đầu là số nhân viên. Với mỗi người đọc tên (10 ký tự), số giờ, đơn giá. Giờ vượt quá 160 trả 150%. Mỗi người một dòng: tên, một dấu cách, lương theo <code>PIC ZZZ,ZZ9</code>. Cuối cùng in <code>TONG: </code> kèm tổng cùng định dạng.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LUONG1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-GIO      PIC 999   VALUE 170.
+       01  WS-GIA      PIC 9(4)  VALUE 200.
+       01  WS-LUONG    PIC 9(8).
+       01  WS-IN       PIC ZZZ,ZZ9.
+       PROCEDURE DIVISION.
+           COMPUTE WS-LUONG = 160 * WS-GIA
+               + (WS-GIO - 160) * WS-GIA * 1.5.
+           MOVE WS-LUONG TO WS-IN.
+           DISPLAY "LUONG: " WS-IN.
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI20.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-SO-NV    PIC 99.
+       01  WS-TEN      PIC X(10).
+       01  WS-GIO      PIC 999.
+       01  WS-GIA      PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           ACCEPT WS-SO-NV.
+      *    Xu ly tung nguoi va in tong
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI20.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-SO-NV    PIC 99.
+       01  WS-TEN      PIC X(10).
+       01  WS-GIO      PIC 999.
+       01  WS-GIA      PIC 9(4).
+       01  WS-LUONG    PIC 9(8).
+       01  WS-TONG     PIC 9(8) VALUE 0.
+       01  WS-IN       PIC ZZZ,ZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           ACCEPT WS-SO-NV.
+           PERFORM MOT-NGUOI WS-SO-NV TIMES.
+           MOVE WS-TONG TO WS-IN.
+           DISPLAY "TONG: " WS-IN.
+           STOP RUN.
+       MOT-NGUOI.
+           ACCEPT WS-TEN.
+           ACCEPT WS-GIO.
+           ACCEPT WS-GIA.
+           IF WS-GIO > 160
+               COMPUTE WS-LUONG = 160 * WS-GIA
+                   + (WS-GIO - 160) * WS-GIA * 1.5
+           ELSE
+               COMPUTE WS-LUONG = WS-GIO * WS-GIA
+           END-IF.
+           ADD WS-LUONG TO WS-TONG.
+           MOVE WS-LUONG TO WS-IN.
+           DISPLAY WS-TEN " " WS-IN.
+@@test-in
+2
+AN
+160
+100
+BINH
+170
+200
+@@test-out
+AN          16,000
+BINH        35,000
+TONG:  51,000
+@@test-in
+1
+CHI
+100
+50
+@@test-out
+CHI          5,000
+TONG:   5,000

@@ -1,0 +1,93 @@
+@@theory
+<h2>Con trỏ</h2>
+<p>Biến <code>usage pointer</code> chứa <em>địa chỉ</em> của dữ liệu. <code>set p to address of x</code> lấy địa chỉ. Ngược lại, biến trong <code>linkage section</code> chưa có vùng nhớ; <code>set address of y to p</code> cho nó "nhìn" vào địa chỉ trong con trỏ.</p>
+<h2>Gọi hàm C</h2>
+<p>GnuCOBOL gọi trực tiếp được hàm trong thư viện C bằng <code>call</code>.</p>
+<pre><code>01 p usage pointer.
+01 n usage binary-long.     *&gt; so nguyen 32 bit, giong int cua C
+
+call "strlen" using by value p returning n.</code></pre>
+<ul><li><code>by value</code>: truyền giá trị (số, con trỏ).</li>
+<li><code>by reference</code> (mặc định): truyền địa chỉ của biến.</li>
+<li><code>returning</code>: nhận giá trị trả về.</li></ul>
+<h2>Chuỗi của C</h2>
+<p>C đánh dấu cuối chuỗi bằng byte 0, viết là <code>x"00"</code>; <code>z"abc"</code> là chuỗi có sẵn byte đó. COBOL đệm khoảng trắng, nên phải tự thêm <code>x"00"</code> trước khi đưa cho C. <code>db.cob</code> và <code>run.cob</code> làm việc này khắp nơi.</p>
+<p>Gọi C sai kiểu tham số có thể làm chương trình sập, vì trình biên dịch không kiểm tra giúp.</p>
+<h2>Số 64 bit và lệnh hệ điều hành</h2>
+<p><code>usage binary-double</code> là số nguyên 64 bit. <code>call "SYSTEM" using lenh</code> là thủ tục có sẵn của GnuCOBOL, chạy một lệnh shell. <code>run.cob</code> và <code>runner.cob</code> dùng nó. Đừng bao giờ ghép dữ liệu người dùng vào chuỗi lệnh.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#USAGE|GnuCOBOL Programmer's Guide: USAGE
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#SET-ADDRESS|GnuCOBOL Programmer's Guide: SET ADDRESS
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#CALL|GnuCOBOL Programmer's Guide: CALL
+@@task
+<p>Đọc một từ, tạo chuỗi kiểu C, gọi <code>strlen</code> qua con trỏ rồi dùng <code>set address</code> để đọc ba ký tự đầu. Ví dụ nhập <code>COBOL</code>:</p><pre>DAI: 5
+DAU: COB</pre>
+@@example
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. contro.
+data division.
+working-storage section.
+01 chuoi pic x(20) value z"MAINFRAME".
+01 p     usage pointer.
+01 n     usage binary-long.
+01 so    pic z9.
+linkage section.
+01 nhin  pic x(20).
+procedure division.
+    set p to address of chuoi.
+    call "strlen" using by value p returning n.
+    set address of nhin to p.
+    move n to so.
+    display "DO DAI " function trim(so) ": " nhin(1:n).
+    stop run.
+@@starter
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 tu    pic x(20).
+01 chuoi pic x(21).
+01 p     usage pointer.
+01 n     usage binary-long.
+01 so    pic z9.
+linkage section.
+01 nhin  pic x(20).
+procedure division.
+    accept tu.
+    *> Tao chuoi C, goi strlen, in ket qua
+    stop run.
+@@solution
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 tu    pic x(20).
+01 chuoi pic x(21).
+01 p     usage pointer.
+01 n     usage binary-long.
+01 so    pic z9.
+linkage section.
+01 nhin  pic x(20).
+procedure division.
+    accept tu.
+    string function trim(tu) x"00" delimited by size into chuoi.
+    set p to address of chuoi.
+    call "strlen" using by value p returning n.
+    set address of nhin to p.
+    move n to so.
+    display "DAI: " function trim(so).
+    display "DAU: " nhin(1:3).
+    stop run.
+@@test-in
+COBOL
+@@test-out
+DAI: 5
+DAU: COB
+@@test-in
+POINTER
+@@test-out
+DAI: 7
+DAU: POI

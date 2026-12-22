@@ -1,0 +1,118 @@
+@@theory
+<h2>Bản đồ mã nguồn</h2>
+<p>Đi theo một request khi bạn bấm <em>Nộp bài</em>:</p>
+<ol><li><code>app.cob</code> gọi <code>read-request</code> (<code>http.cob</code>), tách đường dẫn bằng <code>unstring</code>, chọn trang bằng <code>evaluate</code>.</li>
+<li><code>load-course</code> (<code>content.cob</code>) đọc <code>course.dat</code> và tiến độ của bạn.</li>
+<li><code>practice-action</code> (<code>lesson.cob</code>) lấy code từ form, lưu vào bảng <code>draft</code> qua <code>db-query</code> (<code>db.cob</code>).</li>
+<li>Đoạn <code>grade</code> đọc các bộ test trong file <code>.lesson</code>.</li>
+<li><code>run-code</code> (<code>run.cob</code>) gửi code qua socket tới <code>runner.cob</code>, rồi <code>sandbox.sh</code> biên dịch và chạy.</li>
+<li><code>render-lesson</code> in trang HTML, bắt đầu bằng <code>page-start</code> (<code>layout.cob</code>).</li></ol>
+<h2>Cách tự khám phá</h2>
+<ul><li>Bắt đầu từ <code>app.cob</code>, gặp <code>call "x"</code> thì tìm <code>program-id. x.</code></li>
+<li>Gặp biến không khai báo tại chỗ thì xem file <code>.cpy</code>.</li>
+<li>Thêm <code>display "..." upon syserr</code> rồi xem bằng <code>docker compose logs web</code>.</li>
+<li>Sửa xong chạy <code>docker compose up -d --build</code> và chạy bộ test.</li></ul>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#PROCEDURE-DIVISION-Sections-and-Paragraphs|GnuCOBOL Programmer's Guide: Sections and Paragraphs
+https://datatracker.ietf.org/doc/html/rfc3875|RFC 3875: The Common Gateway Interface
+@@task
+<p>Viết router nhỏ giống <code>app.cob</code>. Đọc phương thức rồi đường dẫn. Chỉ nhận <code>GET</code>:</p>
+<table><tr><th>Đường dẫn</th><th>In ra</th></tr>
+<tr><td><code>/</code></td><td><code>TRANG CHU</code></td></tr>
+<tr><td><code>/dashboard</code></td><td><code>DASHBOARD</code></td></tr>
+<tr><td><code>/courses/cobol</code></td><td><code>LO TRINH</code></td></tr>
+<tr><td><code>/courses/cobol/ID</code></td><td><code>BAI HOC ID</code></td></tr>
+<tr><td>còn lại</td><td><code>404</code></td></tr></table>
+@@example
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. tach.
+data division.
+working-storage section.
+01 duong pic x(60) value "/courses/cobol/d1h1".
+01 p1    pic x(16).
+01 p2    pic x(16).
+01 p3    pic x(16).
+procedure division.
+    unstring duong(2:59) delimited by "/" into p1 p2 p3.
+    display function trim(p1).
+    display function trim(p2).
+    display function trim(p3).
+    stop run.
+@@starter
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 pt    pic x(8).
+01 duong pic x(60).
+01 p1    pic x(16) value spaces.
+01 p2    pic x(16) value spaces.
+01 p3    pic x(16) value spaces.
+procedure division.
+    accept pt.
+    accept duong.
+    unstring duong(2:59) delimited by "/" into p1 p2 p3.
+    *> Chon trang bang evaluate true
+    stop run.
+@@solution
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 pt    pic x(8).
+01 duong pic x(60).
+01 p1    pic x(16) value spaces.
+01 p2    pic x(16) value spaces.
+01 p3    pic x(16) value spaces.
+procedure division.
+    accept pt.
+    accept duong.
+    unstring duong(2:59) delimited by "/" into p1 p2 p3.
+    evaluate true
+        when pt not = "GET"
+            display "404"
+        when p1 = spaces
+            display "TRANG CHU"
+        when p1 = "dashboard" and p2 = spaces
+            display "DASHBOARD"
+        when p1 = "courses" and p2 = "cobol" and p3 = spaces
+            display "LO TRINH"
+        when p1 = "courses" and p2 = "cobol"
+            display "BAI HOC " function trim(p3)
+        when other
+            display "404"
+    end-evaluate.
+    stop run.
+@@test-in
+GET
+/
+@@test-out
+TRANG CHU
+@@test-in
+GET
+/dashboard
+@@test-out
+DASHBOARD
+@@test-in
+GET
+/courses/cobol
+@@test-out
+LO TRINH
+@@test-in
+GET
+/courses/cobol/d1h1
+@@test-out
+BAI HOC d1h1
+@@test-in
+POST
+/dashboard
+@@test-out
+404
+@@test-in
+GET
+/abc
+@@test-out
+404

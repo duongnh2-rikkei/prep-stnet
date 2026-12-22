@@ -1,0 +1,129 @@
+@@theory
+<h2>Tham số linh hoạt</h2>
+<p><code>pic x any length</code> trong <code>linkage section</code> nhận chuỗi dài bao nhiêu cũng được; <code>function length</code> cho biết độ dài thật được truyền vào.</p>
+<p>Tham số khai báo <code>optional</code> có thể bỏ qua: người gọi viết <code>omitted</code>, chương trình con kiểm tra bằng <code>is omitted</code>.</p>
+<pre><code>procedure division using chuoi optional dau.
+    if dau is omitted
+        ...</code></pre>
+<p>Trong website, <code>esc</code> ở <code>http.cob</code> dùng cả hai kỹ thuật này.</p>
+<h2>ENTRY</h2>
+<p><code>entry "ten"</code> tạo thêm một cửa vào trong cùng chương trình, dùng chung biến với phần chính. <code>db.cob</code> có <code>db-query</code> (chạy truy vấn) và <code>entry "db-get"</code> (đọc kết quả của truy vấn đó).</p>
+<h2>Thoát sớm</h2>
+<ul><li><code>exit perform</code>: thoát vòng lặp đang chạy.</li>
+<li><code>exit paragraph</code>: nhảy đến cuối đoạn hiện tại.</li>
+<li><code>goback</code>: trả về nơi gọi. <code>stop run</code> kết thúc cả chương trình.</li></ul>
+<h2>Vài lệnh khác trong mã nguồn</h2>
+<ul><li><code>continue</code>: không làm gì, dùng khi một nhánh <code>if</code> hay <code>when</code> bắt buộc phải có lệnh.</li>
+<li><code>initialize x</code>: đưa các trường của <code>x</code> về giá trị trống (số về 0, chữ về khoảng trắng).</li>
+<li><code>function char(n)</code>: ký tự thứ n trong bảng mã, đếm từ 1. Vì vậy <code>char(11)</code> là ký tự xuống dòng (mã ASCII 10).</li>
+<li><code>function concatenate(a b c)</code>: nối các chuỗi.</li></ul>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#ANY-LENGTH|GnuCOBOL Programmer's Guide: ANY LENGTH
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#ENTRY|GnuCOBOL Programmer's Guide: ENTRY
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#EXIT|GnuCOBOL Programmer's Guide: EXIT
+@@task
+<p>Viết chương trình con <code>dem</code> nhận một chuỗi <code>any length</code> và một ký tự <code>optional</code>. In: ký tự đầu dòng (mặc định <code>-</code>), chuỗi, rồi độ dài. Chương trình chính (đã viết sẵn) gọi hai lần.</p>
+<pre>- COBOL 5
+&gt; COBOL 5</pre>
+@@example
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. chinh.
+procedure division.
+    call "chao" using "AN" omitted.
+    call "chao-lai".
+    stop run.
+end program chinh.
+
+identification division.
+program-id. chao.
+data division.
+working-storage section.
+01 so pic 9 value 0.
+linkage section.
+01 ten pic x any length.
+01 loi pic x(8).
+procedure division using ten optional loi.
+    add 1 to so.
+    if loi is omitted
+        display "CHAO " ten
+    end-if.
+    goback.
+entry "chao-lai".
+    display "SO LAN: " so.
+    goback.
+end program chao.
+@@starter
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. chinh.
+data division.
+working-storage section.
+01 tu pic x(20).
+01 n  pic 99.
+procedure division.
+    accept tu.
+    move function length(function trim(tu)) to n.
+    call "dem" using tu(1:n) omitted.
+    call "dem" using tu(1:n) ">".
+    stop run.
+end program chinh.
+
+identification division.
+program-id. dem.
+data division.
+working-storage section.
+01 dau  pic x.
+01 dai  pic z9.
+linkage section.
+01 chuoi pic x any length.
+01 kt    pic x.
+procedure division using chuoi optional kt.
+    *> Viet code o day
+    goback.
+end program dem.
+@@solution
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. chinh.
+data division.
+working-storage section.
+01 tu pic x(20).
+01 n  pic 99.
+procedure division.
+    accept tu.
+    move function length(function trim(tu)) to n.
+    call "dem" using tu(1:n) omitted.
+    call "dem" using tu(1:n) ">".
+    stop run.
+end program chinh.
+
+identification division.
+program-id. dem.
+data division.
+working-storage section.
+01 dau  pic x.
+01 dai  pic z9.
+linkage section.
+01 chuoi pic x any length.
+01 kt    pic x.
+procedure division using chuoi optional kt.
+    if kt is omitted
+        move "-" to dau
+    else
+        move kt to dau
+    end-if.
+    move function length(chuoi) to dai.
+    display dau " " chuoi " " function trim(dai).
+    goback.
+end program dem.
+@@test-in
+COBOL
+@@test-out
+- COBOL 5
+> COBOL 5
+@@test-in
+MAINFRAME
+@@test-out
+- MAINFRAME 9
+> MAINFRAME 9

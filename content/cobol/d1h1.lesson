@@ -1,0 +1,46 @@
+@@theory
+<h2>COBOL là gì?</h2>
+<p><strong>COBOL</strong> (COmmon Business-Oriented Language) ra đời năm 1959 để viết phần mềm nghiệp vụ: ngân hàng, bảo hiểm, lương, thuế. Cú pháp dùng từ tiếng Anh nên đọc gần như câu văn. Nhiều hệ thống lõi viết bằng COBOL vẫn đang chạy, chủ yếu trên mainframe.</p>
+<h2>Từ mã nguồn đến chương trình chạy</h2>
+<p>COBOL là ngôn ngữ <em>biên dịch</em>. Trình biên dịch đọc file nguồn (<code>.cbl</code>), kiểm tra lỗi, rồi tạo file chạy. Trang này dùng <strong>GnuCOBOL</strong>, trình biên dịch mã nguồn mở. Khi bạn bấm <em>Chạy</em>, máy chủ thực hiện hai bước:</p>
+<pre><code>cobc -x program.cbl     (biên dịch)
+./program               (chạy)</code></pre>
+<p>Sai cú pháp thì dừng ở bước đầu và bạn thấy <em>lỗi biên dịch</em>.</p>
+<h2>Lệnh đầu tiên</h2>
+<p><code>DISPLAY</code> in ra màn hình, mỗi lệnh một dòng. Chuỗi đặt trong dấu nháy kép. <code>STOP RUN</code> kết thúc chương trình.</p>
+<pre><code>           DISPLAY "HELLO".
+           DISPLAY "TONG: " "100".
+           STOP RUN.</code></pre>
+<p>Nhiều giá trị sau một <code>DISPLAY</code> được in liền nhau, không tự thêm khoảng trắng.</p>
+<p>Lúc này bạn chỉ cần sửa phần giữa <code>PROCEDURE DIVISION.</code> và <code>STOP RUN.</code>. Phần còn lại sẽ học ở giờ sau.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#Introducing-COBOL|GnuCOBOL Programmer's Guide: Introducing COBOL
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#DISPLAY|GnuCOBOL Programmer's Guide: DISPLAY
+https://github.com/openmainframeproject/cobol-programming-course/tree/master/COBOL%20Programming%20Course%20%231%20-%20Getting%20Started|Open Mainframe Project: COBOL Course #1, Getting Started
+@@task
+<p>In ra đúng hai dòng:</p><pre>XIN CHAO, COBOL!
+NGAY 1</pre><p>Dùng chữ không dấu.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HELLO.
+       PROCEDURE DIVISION.
+           DISPLAY "HELLO, WORLD!".
+           DISPLAY "TONG: " "100".
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI1.
+       PROCEDURE DIVISION.
+      *    Viet hai lenh DISPLAY o day
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI1.
+       PROCEDURE DIVISION.
+           DISPLAY "XIN CHAO, COBOL!".
+           DISPLAY "NGAY 1".
+           STOP RUN.
+@@test-in
+@@test-out
+XIN CHAO, COBOL!
+NGAY 1

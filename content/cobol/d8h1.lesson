@@ -1,0 +1,55 @@
+@@theory
+<h2>Hai kiểu viết mã nguồn</h2>
+<p>Bảy ngày đầu bạn viết <strong>định dạng cố định</strong>: cột 7 cho chú thích, câu lệnh nằm từ cột 12 đến 72. Mã nguồn của website này dùng <strong>định dạng tự do (free format)</strong>: viết bắt đầu từ cột nào cũng được.</p>
+<table><tr><th></th><th>Cố định</th><th>Tự do</th></tr>
+<tr><td>Chú thích</td><td><code>*</code> ở cột 7</td><td><code>*&gt;</code> ở bất kỳ đâu, kể cả cuối dòng</td></tr>
+<tr><td>Giới hạn cột</td><td>sau cột 72 bị bỏ</td><td>không giới hạn ở cột 72</td></tr></table>
+<h2>Bật free format</h2>
+<p>Website được biên dịch bằng <code>cobc -free</code> (xem <code>Dockerfile</code>). Trên trang thực hành bạn không đổi được tham số biên dịch, nên dùng chỉ thị ở dòng đầu, viết từ cột 8:</p>
+<pre><code>       &gt;&gt;SOURCE FORMAT IS FREE
+*&gt; Tu day viet o cot nao cung duoc
+identification division.
+program-id. mau.
+procedure division.
+    display "HELLO".   *&gt; chu thich cuoi dong
+    stop run.</code></pre>
+<p>COBOL không phân biệt hoa thường với từ khóa và tên biến. Mã nguồn website viết thường cho dễ đọc. Chuỗi trong dấu nháy thì vẫn phân biệt.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#Format-of-Program-Source-Lines|GnuCOBOL Programmer's Guide: Format of Program Source Lines
+@@task
+<p>Chương trình được viết kiểu tự do nhưng thiếu chỉ thị bật free format nên không biên dịch được. Thêm chỉ thị ở dòng đầu (từ cột 8), rồi thêm lệnh in <code>TONG: 12</code> dùng biến <code>tong</code> (<code>pic 99</code>).</p>
+@@example
+       >>SOURCE FORMAT IS FREE
+*> Chuong trinh viet theo free format
+identification division.
+program-id. mau.
+data division.
+working-storage section.
+01 ten pic x(10) value "COBOL".   *> chu thich cuoi dong
+procedure division.
+    display "XIN CHAO " ten.
+    stop run.
+@@starter
+*> Them chi thi bat free format o dong dau
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 tong pic 99.
+procedure division.
+    compute tong = 5 + 7.
+    stop run.
+@@solution
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 tong pic 99.
+procedure division.
+    compute tong = 5 + 7.
+    display "TONG: " tong.
+    stop run.
+@@test-in
+@@test-out
+TONG: 12

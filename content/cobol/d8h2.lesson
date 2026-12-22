@@ -1,0 +1,80 @@
+@@theory
+<h2>Lấy một đoạn của chuỗi</h2>
+<p><strong>Reference modification</strong> lấy một phần của biến theo <code>(vị trí : độ dài)</code>. Vị trí bắt đầu từ 1.</p>
+<pre><code>01 s pic x(10) value "MAINFRAME".
+
+display s(1:4).      *&gt; MAIN
+display s(5:).       *&gt; tu vi tri 5 den het bien
+move "X" to s(1:1).  *&gt; sua mot ky tu</code></pre>
+<p>Vị trí và độ dài có thể là biến hoặc biểu thức: <code>s(i:1)</code>, <code>s(i + 1:n - 1)</code>.</p>
+<h2>Trong mã nguồn website</h2>
+<p><code>http.cob</code> duyệt từng ký tự của request bằng <code>body-text(i:1)</code>. Đây là mẫu gặp nhiều nhất:</p>
+<pre><code>perform varying i from 1 by 1 until i &gt; n
+    if s(i:1) = "&amp;"
+        ...
+    end-if
+end-perform</code></pre>
+<p>Đừng để <code>vị trí + độ dài</code> vượt quá kích thước biến, và độ dài phải lớn hơn 0.</p>
+<h2>Đổi chuỗi thành số</h2>
+<p><code>function numval(s)</code> đổi chuỗi như <code>"  42 "</code> thành số 42 để tính toán. Mã nguồn dùng nó khi đọc ngày, giờ từ <code>course.dat</code>.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#Reference-Modifiers|GnuCOBOL Programmer's Guide: Reference Modifiers
+@@task
+<p>Đọc một từ (tối đa 20 ký tự) và in đảo ngược trên một dòng. Dùng vòng lặp và <code>tu(i:1)</code>, <strong>không dùng</strong> <code>FUNCTION REVERSE</code>.</p>
+@@example
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. cat.
+data division.
+working-storage section.
+01 ngay pic x(10) value "2026-12-22".
+01 i    pic 99.
+01 dem  pic 9 value 0.
+procedure division.
+    display ngay(9:2) "/" ngay(6:2) "/" ngay(1:4).
+    perform varying i from 1 by 1 until i > 10
+        if ngay(i:1) = "-"
+            add 1 to dem
+        end-if
+    end-perform.
+    display "SO DAU GACH: " dem.
+    stop run.
+@@starter
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 tu  pic x(20).
+01 i   pic 99.
+01 n   pic 99.
+procedure division.
+    accept tu.
+    move function length(function trim(tu)) to n.
+    *> In dao nguoc tung ky tu
+    stop run.
+@@solution
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 tu  pic x(20).
+01 i   pic 99.
+01 n   pic 99.
+procedure division.
+    accept tu.
+    move function length(function trim(tu)) to n.
+    perform varying i from n by -1 until i = 0
+        display tu(i:1) with no advancing
+    end-perform.
+    display " ".
+    stop run.
+@@test-in
+COBOL
+@@test-out
+LOBOC
+@@test-in
+AB12
+@@test-out
+21BA

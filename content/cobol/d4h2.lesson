@@ -1,0 +1,79 @@
+@@theory
+<h2>EVALUATE thay cho chuỗi IF lồng nhau</h2>
+<pre><code>           EVALUATE TRUE
+               WHEN WS-DIEM &gt;= 80  DISPLAY "GIOI"
+               WHEN WS-DIEM &gt;= 65  DISPLAY "KHA"
+               WHEN OTHER          DISPLAY "YEU"
+           END-EVALUATE.</code></pre>
+<p>Các <code>WHEN</code> được xét từ trên xuống, chỉ nhánh <strong>đầu tiên</strong> đúng được chạy, không cần <code>break</code>. Cũng có thể so một biến: <code>EVALUATE WS-THU</code> rồi <code>WHEN 1</code>, <code>WHEN 2 THRU 6</code>.</p>
+<h2>Mức 88: đặt tên cho điều kiện</h2>
+<pre><code>       01  WS-MA           PIC X.
+           88  LA-NAM          VALUE "M".
+           88  LA-NU           VALUE "F".
+
+           IF LA-NAM DISPLAY "NAM" END-IF.
+           SET LA-NU TO TRUE.</code></pre>
+<p>Mức 88 không tạo biến mới, chỉ là tên cho một (hoặc nhiều) giá trị của biến cha. Code đọc rõ nghĩa hơn và giá trị chỉ khai báo ở một chỗ.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#EVALUATE|GnuCOBOL Programmer's Guide: EVALUATE
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#Condition-Names|GnuCOBOL Programmer's Guide: Condition Names
+@@task
+<p>Đọc điểm 0–100. In <code>GIOI</code> (từ 80), <code>KHA</code> (65–79), <code>TRUNG BINH</code> (50–64), còn lại <code>YEU</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-THU      PIC 9.
+           88  CUOI-TUAN   VALUE 1 7.
+       PROCEDURE DIVISION.
+           ACCEPT WS-THU.
+           IF CUOI-TUAN
+               DISPLAY "NGHI"
+           ELSE
+               DISPLAY "DI LAM"
+           END-IF.
+           STOP RUN.
+@@example-stdin
+7
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI11.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-DIEM     PIC 999.
+       PROCEDURE DIVISION.
+           ACCEPT WS-DIEM.
+      *    Dung EVALUATE
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI11.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-DIEM     PIC 999.
+       PROCEDURE DIVISION.
+           ACCEPT WS-DIEM.
+           EVALUATE TRUE
+               WHEN WS-DIEM >= 80  DISPLAY "GIOI"
+               WHEN WS-DIEM >= 65  DISPLAY "KHA"
+               WHEN WS-DIEM >= 50  DISPLAY "TRUNG BINH"
+               WHEN OTHER          DISPLAY "YEU"
+           END-EVALUATE.
+           STOP RUN.
+@@test-in
+80
+@@test-out
+GIOI
+@@test-in
+65
+@@test-out
+KHA
+@@test-in
+64
+@@test-out
+TRUNG BINH
+@@test-in
+49
+@@test-out
+YEU

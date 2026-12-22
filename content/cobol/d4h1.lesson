@@ -1,0 +1,72 @@
+@@theory
+<h2>Cấu trúc IF</h2>
+<pre><code>           IF WS-TUOI &gt;= 18
+               DISPLAY "NGUOI LON"
+           ELSE
+               DISPLAY "TRE EM"
+           END-IF.</code></pre>
+<p>Toán tử so sánh: <code>= &lt; &gt; &lt;= &gt;=</code> và <code>NOT =</code>. Ghép điều kiện bằng <code>AND</code>, <code>OR</code>, <code>NOT</code>; dùng ngoặc khi trộn <code>AND</code> với <code>OR</code>.</p>
+<h2>Luôn dùng END-IF, không đặt dấu chấm bên trong</h2>
+<p>Dấu chấm kết thúc <strong>cả câu</strong>, tức là đóng mọi <code>IF</code> đang mở. Một dấu chấm đặt nhầm làm các lệnh sau đó chạy vô điều kiện. Chỉ đặt dấu chấm sau <code>END-IF</code>.</p>
+<h2>Điều kiện lớp</h2>
+<pre><code>           IF WS-NHAP IS NUMERIC
+           IF WS-TEN = SPACES
+           IF WS-SO IS POSITIVE</code></pre>
+<p>So sánh chuỗi phân biệt hoa thường và bỏ qua khoảng trắng cuối.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#IF|GnuCOBOL Programmer's Guide: IF
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#Conditional-Expressions|GnuCOBOL Programmer's Guide: Conditional Expressions
+@@task
+<p>Đọc một số (tối đa 4 chữ số). In <code>CHAN</code> nếu chẵn, <code>LE</code> nếu lẻ. Gợi ý: <code>FUNCTION MOD</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-TUOI     PIC 999.
+       PROCEDURE DIVISION.
+           ACCEPT WS-TUOI.
+           IF WS-TUOI >= 18 AND WS-TUOI < 60
+               DISPLAY "LAO DONG"
+           ELSE
+               DISPLAY "KHAC"
+           END-IF.
+           STOP RUN.
+@@example-stdin
+30
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI10.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-SO       PIC 9(4).
+       PROCEDURE DIVISION.
+           ACCEPT WS-SO.
+      *    Viet dieu kien
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI10.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-SO       PIC 9(4).
+       PROCEDURE DIVISION.
+           ACCEPT WS-SO.
+           IF FUNCTION MOD(WS-SO, 2) = 0
+               DISPLAY "CHAN"
+           ELSE
+               DISPLAY "LE"
+           END-IF.
+           STOP RUN.
+@@test-in
+8
+@@test-out
+CHAN
+@@test-in
+13
+@@test-out
+LE
+@@test-in
+0
+@@test-out
+CHAN

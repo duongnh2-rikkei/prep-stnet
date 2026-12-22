@@ -1,0 +1,30 @@
+d1h1|1|1|COBOL và chương trình đầu tiên|Lịch sử, nơi COBOL đang được dùng, biên dịch và chạy.
+d1h2|1|2|Bốn DIVISION|Bộ khung của mọi chương trình COBOL.
+d1h3|1|3|Quy tắc cột và đọc lỗi biên dịch|Định dạng cố định, dấu chấm, thông báo lỗi.
+d2h1|2|1|Biến và PICTURE|Khai báo dữ liệu chữ và số.
+d2h2|2|2|Định dạng số khi in|Z, dấu phẩy, dấu chấm thập phân, dấu âm.
+d2h3|2|3|MOVE và dữ liệu nhóm|Quy tắc chuyển dữ liệu, cấu trúc phân cấp.
+d3h1|3|1|ACCEPT và DISPLAY|Nhận dữ liệu và in kết quả.
+d3h2|3|2|Phép tính với COMPUTE|Bốn phép tính, làm tròn, tràn số.
+d3h3|3|3|Hàm có sẵn|Intrinsic functions cho chuỗi và số.
+d4h1|4|1|Rẽ nhánh với IF|Điều kiện đơn, kép và END-IF.
+d4h2|4|2|EVALUATE và mức 88|Nhiều nhánh và tên điều kiện.
+d4h3|4|3|PERFORM và đoạn chương trình|Chia chương trình thành các bước nhỏ.
+d5h1|5|1|Vòng lặp|PERFORM TIMES, UNTIL, VARYING.
+d5h2|5|2|Bảng với OCCURS|Mảng một chiều và chỉ số.
+d5h3|5|3|Tìm kiếm trong bảng|SEARCH và INDEXED BY.
+d6h1|6|1|Xử lý chuỗi|STRING, UNSTRING, INSPECT.
+d6h2|6|2|File tuần tự|SELECT, FD, OPEN, READ, WRITE.
+d6h3|6|3|Chương trình con|CALL, USING và LINKAGE SECTION.
+d7h1|7|1|Gỡ lỗi|Lỗi logic thường gặp và cách tìm.
+d7h2|7|2|Dự án: bảng lương|Tổng hợp nhập, tính, điều kiện, lặp.
+d7h3|7|3|Dự án: báo cáo doanh số|Đọc file, cộng dồn, in báo cáo.
+d8h1|8|1|Free format|Cách viết COBOL mà mã nguồn website này dùng.
+d8h2|8|2|Cắt chuỗi theo vị trí|Reference modification: x(vị trí:độ dài).
+d8h3|8|3|Copybook, EXTERNAL và nhiều chương trình|Chia sẻ khai báo và dữ liệu.
+d9h1|9|1|Chương trình con nâng cao|ANY LENGTH, OMITTED, ENTRY, EXIT PERFORM.
+d9h2|9|2|Con trỏ và hàm C|POINTER, BY VALUE, RETURNING, SET ADDRESS.
+d9h3|9|3|HTTP, CGI và form|Request, cookie, giải mã form, chống chèn HTML.
+d10h1|10|1|SQL cơ bản|SELECT, INSERT, UPDATE, DELETE và tham số.
+d10h2|10|2|COBOL gọi PostgreSQL|libpq và cách db.cob hoạt động.
+d10h3|10|3|Đọc mã nguồn website|Đi theo một request qua từng file.

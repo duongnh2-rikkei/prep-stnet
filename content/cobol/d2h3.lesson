@@ -1,0 +1,71 @@
+@@theory
+<h2>MOVE chép dữ liệu</h2>
+<p><code>MOVE nguồn TO đích</code> chép giá trị, nguồn không đổi. Kiểu của <strong>đích</strong> quyết định cách chép:</p>
+<ul><li><strong>Đích là chữ</strong>: chép từ trái sang, thiếu thì đệm khoảng trắng, thừa thì cắt bên phải.</li>
+<li><strong>Đích là số</strong>: căn theo dấu thập phân, thiếu đệm <code>0</code>, thừa thì <strong>mất chữ số hàng cao</strong> mà không báo lỗi.</li></ul>
+<pre><code>           MOVE 12345 TO WS-BA-SO.     *&gt; PIC 999 nhận 345
+           MOVE SPACES TO WS-TEN.
+           MOVE ZERO TO WS-TONG.</code></pre>
+<h2>Dữ liệu nhóm</h2>
+<p>Các mức lớn hơn (<code>05</code>, <code>10</code>…) là trường con. Biến mức cha không có <code>PIC</code>, độ dài bằng tổng các con và được coi là chuỗi ký tự.</p>
+<pre><code>       01  WS-NGAY.
+           05  WS-NAM    PIC 9(4).
+           05  WS-THANG  PIC 99.
+           05  WS-DD     PIC 99.
+           MOVE "20261222" TO WS-NGAY.
+           DISPLAY WS-THANG.           *&gt; 12</code></pre>
+<p>Đây là cách COBOL mô tả bản ghi: chuyển cả dòng vào biến nhóm rồi đọc từng trường.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#MOVE|GnuCOBOL Programmer's Guide: MOVE
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#DATA-DIVISION|GnuCOBOL Programmer's Guide: DATA DIVISION
+@@task
+<p>Đọc một ngày dạng <code>YYYYMMDD</code> vào <code>WS-NGAY</code> và in theo dạng <code>DD/MM/YYYY</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NHOM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-NGUOI.
+           05  WS-MA   PIC X(3).
+           05  WS-TUOI PIC 99.
+       01  WS-BA-SO    PIC 999.
+       PROCEDURE DIVISION.
+           MOVE "A0125" TO WS-NGUOI.
+           MOVE 12345 TO WS-BA-SO.
+           DISPLAY "MA: " WS-MA " TUOI: " WS-TUOI.
+           DISPLAY "BI CAT: " WS-BA-SO.
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI6.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-NGAY.
+           05  WS-NAM    PIC 9(4).
+           05  WS-THANG  PIC 99.
+           05  WS-DD     PIC 99.
+       PROCEDURE DIVISION.
+           ACCEPT WS-NGAY.
+      *    In theo dang DD/MM/YYYY
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI6.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-NGAY.
+           05  WS-NAM    PIC 9(4).
+           05  WS-THANG  PIC 99.
+           05  WS-DD     PIC 99.
+       PROCEDURE DIVISION.
+           ACCEPT WS-NGAY.
+           DISPLAY WS-DD "/" WS-THANG "/" WS-NAM.
+           STOP RUN.
+@@test-in
+20261222
+@@test-out
+22/12/2026
+@@test-in
+19990105
+@@test-out
+05/01/1999

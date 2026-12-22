@@ -1,0 +1,78 @@
+name: codehoc-cobol
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: codehoc
+      POSTGRES_USER: codehoc
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-codehoc_local}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U codehoc -d codehoc"]
+      interval: 3s
+      retries: 20
+    networks: [data]
+    restart: unless-stopped
+
+  runner:
+    build:
+      context: .
+      target: runner
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:exec,mode=1777,size=64m
+    mem_limit: 512m
+    cpus: 1.5
+    pids_limit: 256
+    volumes:
+      - ipc:/ipc
+    healthcheck:
+      test: ["CMD", "test", "-S", "/ipc/runner.sock"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: web
+    environment:
+      DB_CONNINFO: host=db dbname=codehoc user=codehoc password=${DB_PASSWORD:-codehoc_local} connect_timeout=5
+    ports:
+      - "127.0.0.1:8090:80"
+    volumes:
+      - ipc:/ipc
+    depends_on:
+      db: { condition: service_healthy }
+      runner: { condition: service_healthy }
+    networks: [data, front]
+    restart: unless-stopped
+
+  # docker compose --profile test run --rm --build test
+  test:
+    build:
+      context: .
+      target: web
+    profiles: [test]
+    command: ["bash", "/tests/test.sh"]
+    volumes:
+      - ./tests:/tests:ro
+    depends_on:
+      web: { condition: service_started }
+    networks: [front]
+
+networks:
+  data:
+    internal: true
+  front:
+
+volumes:
+  pgdata:
+  ipc:

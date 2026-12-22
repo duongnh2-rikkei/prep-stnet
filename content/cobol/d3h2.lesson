@@ -1,0 +1,76 @@
+@@theory
+<h2>Động từ số học</h2>
+<pre><code>           ADD A TO B.                  *&gt; B = B + A
+           ADD A B GIVING C.            *&gt; C = A + B
+           SUBTRACT A FROM B.           *&gt; B = B - A
+           MULTIPLY A BY B GIVING C.
+           DIVIDE A BY B GIVING C REMAINDER R.</code></pre>
+<h2>COMPUTE</h2>
+<p>Viết biểu thức với <code>+ - * / **</code> và ngoặc. Phải có khoảng trắng quanh toán tử, vì dấu <code>-</code> cũng được dùng trong tên biến.</p>
+<pre><code>           COMPUTE C = (A + B) * 2.
+           COMPUTE TB ROUNDED = TONG / 3
+               ON SIZE ERROR DISPLAY "TRAN SO"
+           END-COMPUTE.</code></pre>
+<ul><li><code>ROUNDED</code>: làm tròn thay vì cắt phần thập phân dư.</li>
+<li><code>ON SIZE ERROR</code>: chạy khi kết quả không vừa biến nhận hoặc chia cho 0. Không có nó, chữ số hàng cao bị mất âm thầm.</li></ul>
+<p>Biến nhận kết quả phải đủ chữ số nguyên, thập phân và có <code>S</code> nếu có thể âm.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#COMPUTE|GnuCOBOL Programmer's Guide: COMPUTE
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#ADD|GnuCOBOL Programmer's Guide: ADD
+https://github.com/openmainframeproject/cobol-programming-course/tree/master/COBOL%20Programming%20Course%20%232%20-%20Learning%20COBOL|Open Mainframe Project: COBOL Course #2, Learning COBOL
+@@task
+<p>Đọc chiều dài và chiều rộng (tối đa 2 chữ số). In hai dòng <code>DIEN TICH: </code> và <code>CHU VI: </code>, số định dạng <code>PIC Z(4)9</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TINH.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-TONG     PIC 9(4) VALUE 25.
+       01  WS-TB       PIC 9(3)V99.
+       01  WS-TB-IN    PIC ZZ9.99.
+       PROCEDURE DIVISION.
+           COMPUTE WS-TB ROUNDED = WS-TONG / 3.
+           MOVE WS-TB TO WS-TB-IN.
+           DISPLAY "TRUNG BINH: " WS-TB-IN.
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI8.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-DAI      PIC 99.
+       01  WS-RONG     PIC 99.
+       01  WS-KQ       PIC Z(4)9.
+       PROCEDURE DIVISION.
+           ACCEPT WS-DAI.
+           ACCEPT WS-RONG.
+      *    Tinh va in
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI8.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-DAI      PIC 99.
+       01  WS-RONG     PIC 99.
+       01  WS-KQ       PIC Z(4)9.
+       PROCEDURE DIVISION.
+           ACCEPT WS-DAI.
+           ACCEPT WS-RONG.
+           COMPUTE WS-KQ = WS-DAI * WS-RONG.
+           DISPLAY "DIEN TICH: " WS-KQ.
+           COMPUTE WS-KQ = (WS-DAI + WS-RONG) * 2.
+           DISPLAY "CHU VI: " WS-KQ.
+           STOP RUN.
+@@test-in
+4
+3
+@@test-out
+DIEN TICH:    12
+CHU VI:    14
+@@test-in
+25
+10
+@@test-out
+DIEN TICH:   250
+CHU VI:    70

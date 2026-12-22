@@ -1,0 +1,99 @@
+@@theory
+<h2>CALL: gọi chương trình khác</h2>
+<p>Chương trình con có <code>PROGRAM-ID</code> riêng, nhận tham số qua <code>LINKAGE SECTION</code> và <code>PROCEDURE DIVISION USING</code>. Trả quyền bằng <code>GOBACK</code>.</p>
+<pre><code>           CALL "CONG" USING WS-A WS-B WS-KQ.
+       ...
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONG.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  A   PIC 9(4).
+       01  B   PIC 9(4).
+       01  C   PIC 9(5).
+       PROCEDURE DIVISION USING A B C.
+           ADD A B GIVING C.
+           GOBACK.
+       END PROGRAM CONG.</code></pre>
+<p>Khi nhiều chương trình nằm chung một file, mỗi chương trình kết thúc bằng <code>END PROGRAM tên.</code></p>
+<h2>Truyền theo tham chiếu</h2>
+<p>Mặc định là <code>BY REFERENCE</code>: chương trình con sửa trực tiếp biến của nơi gọi. Dùng <code>BY CONTENT</code> để truyền bản sao. <strong>PICTURE hai bên phải khớp nhau</strong>, trình biên dịch không tự kiểm tra hay chuyển đổi.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#CALL|GnuCOBOL Programmer's Guide: CALL
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#PROCEDURE-DIVISION-USING|GnuCOBOL Programmer's Guide: PROCEDURE DIVISION USING
+@@task
+<p>Viết chương trình con <code>NHAN</code> nhận hai số <code>PIC 9(3)</code> và trả tích <code>PIC 9(6)</code>. Chương trình chính đọc hai số, gọi <code>NHAN</code>, in <code>TICH: </code> theo <code>PIC Z(5)9</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CHINH.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-N        PIC 9(4) VALUE 5.
+       PROCEDURE DIVISION.
+           CALL "GAP-DOI" USING WS-N.
+           DISPLAY WS-N.
+           STOP RUN.
+       END PROGRAM CHINH.
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GAP-DOI.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  L-N         PIC 9(4).
+       PROCEDURE DIVISION USING L-N.
+           MULTIPLY 2 BY L-N.
+           GOBACK.
+       END PROGRAM GAP-DOI.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI18.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-A        PIC 9(3).
+       01  WS-B        PIC 9(3).
+       01  WS-TICH     PIC 9(6).
+       01  WS-IN       PIC Z(5)9.
+       PROCEDURE DIVISION.
+           ACCEPT WS-A.
+           ACCEPT WS-B.
+      *    Goi NHAN
+           STOP RUN.
+       END PROGRAM BAI18.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI18.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-A        PIC 9(3).
+       01  WS-B        PIC 9(3).
+       01  WS-TICH     PIC 9(6).
+       01  WS-IN       PIC Z(5)9.
+       PROCEDURE DIVISION.
+           ACCEPT WS-A.
+           ACCEPT WS-B.
+           CALL "NHAN" USING WS-A WS-B WS-TICH.
+           MOVE WS-TICH TO WS-IN.
+           DISPLAY "TICH: " WS-IN.
+           STOP RUN.
+       END PROGRAM BAI18.
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NHAN.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  A           PIC 9(3).
+       01  B           PIC 9(3).
+       01  C           PIC 9(6).
+       PROCEDURE DIVISION USING A B C.
+           MULTIPLY A BY B GIVING C.
+           GOBACK.
+       END PROGRAM NHAN.
+@@test-in
+12
+11
+@@test-out
+TICH:    132
+@@test-in
+999
+999
+@@test-out
+TICH: 998001

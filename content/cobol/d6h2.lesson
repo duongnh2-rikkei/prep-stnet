@@ -1,0 +1,115 @@
+@@theory
+<h2>Ba bước làm việc với file</h2>
+<ol><li><code>SELECT</code> trong <code>ENVIRONMENT DIVISION</code>: gắn tên trong chương trình với file thật.</li>
+<li><code>FD</code> trong <code>FILE SECTION</code>: mô tả một bản ghi.</li>
+<li><code>OPEN</code>, <code>READ</code>/<code>WRITE</code>, <code>CLOSE</code> trong <code>PROCEDURE DIVISION</code>.</li></ol>
+<pre><code>       FILE-CONTROL.
+           SELECT DS ASSIGN TO "ds.txt"
+               ORGANIZATION IS LINE SEQUENTIAL
+               FILE STATUS IS WS-ST.</code></pre>
+<p><code>LINE SEQUENTIAL</code>: mỗi bản ghi là một dòng văn bản. Chế độ mở: <code>OUTPUT</code> (ghi mới, xóa cũ), <code>INPUT</code> (đọc), <code>EXTEND</code> (ghi thêm cuối).</p>
+<h2>Đọc đến hết</h2>
+<pre><code>           PERFORM UNTIL WS-HET = "Y"
+               READ DS
+                   AT END     MOVE "Y" TO WS-HET
+                   NOT AT END DISPLAY DS-DONG
+               END-READ
+           END-PERFORM.</code></pre>
+<p>Biến <code>FILE STATUS</code> bằng <code>"00"</code> nghĩa là thành công; nên kiểm tra sau <code>OPEN</code>. Trên trang này file chỉ tồn tại trong một lần chạy.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#Files|GnuCOBOL Programmer's Guide: Files
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#SELECT|GnuCOBOL Programmer's Guide: SELECT
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#READ|GnuCOBOL Programmer's Guide: READ
+@@task
+<p>Đọc 3 tên, ghi vào file, đóng lại, mở để đọc và in mỗi tên dạng <code>- TEN</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TEP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DS ASSIGN TO "ds.txt"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DS.
+       01  DS-DONG     PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  WS-HET      PIC X VALUE "N".
+       PROCEDURE DIVISION.
+           OPEN OUTPUT DS.
+           MOVE "DONG MOT" TO DS-DONG.
+           WRITE DS-DONG.
+           CLOSE DS.
+           OPEN INPUT DS.
+           PERFORM UNTIL WS-HET = "Y"
+               READ DS
+                   AT END MOVE "Y" TO WS-HET
+                   NOT AT END DISPLAY DS-DONG
+               END-READ
+           END-PERFORM.
+           CLOSE DS.
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI17.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DS ASSIGN TO "ds.txt"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DS.
+       01  DS-DONG     PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  WS-HET      PIC X VALUE "N".
+       PROCEDURE DIVISION.
+      *    Ghi 3 ten, doc lai va in
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI17.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DS ASSIGN TO "ds.txt"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DS.
+       01  DS-DONG     PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  WS-HET      PIC X VALUE "N".
+       PROCEDURE DIVISION.
+           OPEN OUTPUT DS.
+           PERFORM 3 TIMES
+               ACCEPT DS-DONG
+               WRITE DS-DONG
+           END-PERFORM.
+           CLOSE DS.
+           OPEN INPUT DS.
+           PERFORM UNTIL WS-HET = "Y"
+               READ DS
+                   AT END MOVE "Y" TO WS-HET
+                   NOT AT END DISPLAY "- " DS-DONG
+               END-READ
+           END-PERFORM.
+           CLOSE DS.
+           STOP RUN.
+@@test-in
+AN
+BINH
+CHI
+@@test-out
+- AN
+- BINH
+- CHI
+@@test-in
+LAN
+MINH
+NAM
+@@test-out
+- LAN
+- MINH
+- NAM

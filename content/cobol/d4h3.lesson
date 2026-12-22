@@ -1,0 +1,75 @@
+@@theory
+<h2>Đoạn (paragraph)</h2>
+<p>Một tên viết ở vùng A, theo sau là dấu chấm, mở đầu một đoạn. Đoạn kéo dài đến tên đoạn kế tiếp. <code>PERFORM tên-đoạn</code> chạy đoạn đó rồi <strong>quay lại</strong> lệnh ngay sau.</p>
+<pre><code>       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM NHAP.
+           PERFORM TINH.
+           PERFORM IN-RA.
+           STOP RUN.
+       NHAP.
+           ACCEPT WS-A.</code></pre>
+<p>Đây là cách chương trình COBOL thực tế được tổ chức: đoạn chính đọc như mục lục.</p>
+<h2>Lưu ý</h2>
+<ul><li>Luôn có <code>STOP RUN</code> (hoặc <code>GOBACK</code>) cuối đoạn chính. Nếu thiếu, chương trình "rơi" xuống và chạy tiếp các đoạn bên dưới.</li>
+<li>Mọi đoạn dùng chung biến trong <code>WORKING-STORAGE</code>, không có tham số.</li>
+<li><code>PERFORM A THRU C</code> chạy một dãy đoạn liên tiếp. Hạn chế dùng vì khó đọc.</li></ul>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#PROCEDURE-DIVISION-Sections-and-Paragraphs|GnuCOBOL Programmer's Guide: Sections and Paragraphs
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#PERFORM|GnuCOBOL Programmer's Guide: PERFORM
+@@task
+<p>Chương trình đọc một số (tối đa 3 chữ số). Viết đoạn <code>IN-GACH</code> in <code>----</code> và đoạn <code>IN-BINH-PHUONG</code> in bình phương theo <code>PIC Z(5)9</code>. Đoạn chính gọi: gạch, bình phương, gạch.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DOAN.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM CHAO.
+           PERFORM CHAO.
+           DISPLAY "HET".
+           STOP RUN.
+       CHAO.
+           DISPLAY "XIN CHAO".
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI12.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-N        PIC 999.
+       01  WS-BP       PIC Z(5)9.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           ACCEPT WS-N.
+      *    Goi cac doan
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI12.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-N        PIC 999.
+       01  WS-BP       PIC Z(5)9.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           ACCEPT WS-N.
+           PERFORM IN-GACH.
+           PERFORM IN-BINH-PHUONG.
+           PERFORM IN-GACH.
+           STOP RUN.
+       IN-GACH.
+           DISPLAY "----".
+       IN-BINH-PHUONG.
+           COMPUTE WS-BP = WS-N * WS-N.
+           DISPLAY WS-BP.
+@@test-in
+12
+@@test-out
+----
+   144
+----
+@@test-in
+100
+@@test-out
+----
+ 10000
+----

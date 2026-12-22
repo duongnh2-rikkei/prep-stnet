@@ -1,0 +1,68 @@
+@@theory
+<h2>Intrinsic functions</h2>
+<p>GnuCOBOL có nhiều hàm dựng sẵn, gọi bằng từ khóa <code>FUNCTION</code>. Hàm dùng được ở nơi cần một giá trị: trong <code>DISPLAY</code>, <code>MOVE</code>, <code>COMPUTE</code>, <code>IF</code>.</p>
+<table><tr><th>Hàm</th><th>Kết quả</th></tr>
+<tr><td><code>UPPER-CASE(x)</code>, <code>LOWER-CASE(x)</code></td><td>đổi chữ hoa, thường</td></tr>
+<tr><td><code>TRIM(x)</code></td><td>bỏ khoảng trắng đầu và cuối</td></tr>
+<tr><td><code>LENGTH(x)</code></td><td>số ký tự</td></tr>
+<tr><td><code>REVERSE(x)</code></td><td>đảo ngược chuỗi</td></tr>
+<tr><td><code>NUMVAL(x)</code></td><td>đổi chuỗi thành số</td></tr>
+<tr><td><code>MOD(a, b)</code></td><td>số dư</td></tr>
+<tr><td><code>MAX(a, b, ...)</code>, <code>MIN</code>, <code>SUM</code></td><td>lớn nhất, nhỏ nhất, tổng</td></tr></table>
+<p>Lồng hàm được: <code>FUNCTION LENGTH(FUNCTION TRIM(WS-TEN))</code> cho độ dài thật của tên, còn <code>FUNCTION LENGTH(WS-TEN)</code> luôn bằng kích thước khai báo.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#Intrinsic-Functions|GnuCOBOL Programmer's Guide: Intrinsic Functions
+https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr30.pdf|IBM Enterprise COBOL for z/OS: Language Reference (PDF)
+@@task
+<p>Đọc một từ (tối đa 20 ký tự). In ba dòng: từ viết hoa, độ dài thật định dạng <code>PIC Z9</code>, và từ viết hoa đảo ngược (đã bỏ khoảng trắng). Ví dụ nhập <code>cobol</code>:</p><pre>COBOL
+ 5
+LOBOC</pre>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HAM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-MAX      PIC 999.
+       PROCEDURE DIVISION.
+           MOVE FUNCTION MAX(12, 99, 7) TO WS-MAX.
+           DISPLAY WS-MAX.
+           DISPLAY FUNCTION UPPER-CASE("cobol").
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI9.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-TU       PIC X(20).
+       01  WS-DAI      PIC Z9.
+       PROCEDURE DIVISION.
+           ACCEPT WS-TU.
+      *    In hoa, do dai, dao nguoc
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI9.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-TU       PIC X(20).
+       01  WS-DAI      PIC Z9.
+       PROCEDURE DIVISION.
+           ACCEPT WS-TU.
+           MOVE FUNCTION UPPER-CASE(WS-TU) TO WS-TU.
+           DISPLAY FUNCTION TRIM(WS-TU).
+           MOVE FUNCTION LENGTH(FUNCTION TRIM(WS-TU)) TO WS-DAI.
+           DISPLAY WS-DAI.
+           DISPLAY FUNCTION REVERSE(FUNCTION TRIM(WS-TU)).
+           STOP RUN.
+@@test-in
+cobol
+@@test-out
+COBOL
+ 5
+LOBOC
+@@test-in
+mainframe
+@@test-out
+MAINFRAME
+ 9
+EMARFNIAM

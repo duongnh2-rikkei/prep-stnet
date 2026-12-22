@@ -1,0 +1,94 @@
+@@theory
+<h2>Cơ sở dữ liệu quan hệ</h2>
+<p>Dữ liệu nằm trong <strong>bảng</strong> gồm cột và dòng. Website có hai bảng (xem <code>db/schema.sql</code>): <code>progress</code> (phần đã học xong) và <code>draft</code> (code đã lưu).</p>
+<h2>Bốn lệnh cơ bản</h2>
+<pre><code>SELECT lesson_id, source FROM progress WHERE learner_id = 'abc';
+INSERT INTO progress (learner_id, course_id, lesson_id, source)
+       VALUES ('abc', 'cobol', 'd1h1', 'manual');
+UPDATE draft SET code = '...' WHERE learner_id = 'abc';
+DELETE FROM progress WHERE learner_id = 'abc';</code></pre>
+<p>Quên <code>WHERE</code> ở <code>UPDATE</code> hoặc <code>DELETE</code> là tác động lên <strong>mọi dòng</strong>.</p>
+<h2>Tham số và SQL injection</h2>
+<p>Không ghép dữ liệu người dùng vào câu SQL. Viết <code>$1</code>, <code>$2</code> và gửi giá trị riêng. Khi đó dữ liệu không bao giờ bị hiểu là lệnh.</p>
+<h2>Thử trên cơ sở dữ liệu thật</h2>
+<p>Trang thực hành không nối được tới cơ sở dữ liệu. Muốn thử, chạy trong thư mục <code>codehoc-cobol</code> trên máy bạn (chỉ dùng <code>SELECT</code> để không mất tiến độ):</p>
+<pre><code>docker compose exec db psql -U codehoc -d codehoc -c "SELECT * FROM progress;"</code></pre>
+@@sources
+https://www.postgresql.org/docs/current/tutorial-select.html|PostgreSQL: Querying a Table
+https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html|OWASP: SQL Injection Prevention
+@@task
+<p>Đọc hành động rồi mã người học. Với <code>XEM</code> in câu <code>SELECT lesson_id FROM progress WHERE learner_id = $1</code>, với <code>XOA</code> in <code>DELETE FROM progress WHERE learner_id = $1</code>, sau đó dòng <code>P1: </code> kèm mã. Hành động khác in <code>KHONG HO TRO</code>.</p>
+@@example
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. sqlmau.
+data division.
+working-storage section.
+01 cau   pic x(80).
+01 ma    pic x(10).
+procedure division.
+    accept ma.
+    move "SELECT * FROM draft WHERE learner_id = $1" to cau.
+    display function trim(cau).
+    display "P1: " function trim(ma).
+    stop run.
+@@example-stdin
+abc
+@@starter
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 hd    pic x(8).
+01 ma    pic x(10).
+01 cau   pic x(80).
+procedure division.
+    accept hd.
+    accept ma.
+    *> Chon cau SQL bang evaluate
+    stop run.
+@@solution
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 hd    pic x(8).
+01 ma    pic x(10).
+01 cau   pic x(80) value spaces.
+01 duoi  pic x(40) value " progress WHERE learner_id = $1".
+procedure division.
+    accept hd.
+    accept ma.
+    evaluate hd
+        when "XEM"
+            string "SELECT lesson_id FROM" function trim(duoi trailing)
+                delimited by size into cau
+        when "XOA"
+            string "DELETE FROM" function trim(duoi trailing)
+                delimited by size into cau
+        when other
+            display "KHONG HO TRO"
+            stop run
+    end-evaluate.
+    display function trim(cau).
+    display "P1: " function trim(ma).
+    stop run.
+@@test-in
+XEM
+abc
+@@test-out
+SELECT lesson_id FROM progress WHERE learner_id = $1
+P1: abc
+@@test-in
+XOA
+u42
+@@test-out
+DELETE FROM progress WHERE learner_id = $1
+P1: u42
+@@test-in
+SUA
+u42
+@@test-out
+KHONG HO TRO

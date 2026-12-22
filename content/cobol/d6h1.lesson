@@ -1,0 +1,80 @@
+@@theory
+<h2>STRING: ghép chuỗi</h2>
+<pre><code>           STRING WS-HO DELIMITED BY SPACE
+                  " "   DELIMITED BY SIZE
+                  WS-TEN DELIMITED BY SPACE
+               INTO WS-DAY-DU
+           END-STRING.</code></pre>
+<p><code>DELIMITED BY SIZE</code> lấy toàn bộ, <code>DELIMITED BY SPACE</code> lấy đến khoảng trắng đầu tiên. <code>STRING</code> không xóa biến đích, nên hãy <code>MOVE SPACES</code> trước.</p>
+<h2>UNSTRING: tách chuỗi</h2>
+<pre><code>           UNSTRING WS-DONG DELIMITED BY ","
+               INTO WS-TEN WS-TUOI WS-TP
+           END-UNSTRING.</code></pre>
+<h2>INSPECT: đếm và thay thế</h2>
+<pre><code>           INSPECT WS-S TALLYING WS-DEM FOR ALL "A".
+           INSPECT WS-S REPLACING ALL "-" BY "/".</code></pre>
+<p><code>TALLYING</code> cộng thêm vào biến đếm, nên khởi tạo biến đếm bằng 0.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#String-Manipulation|GnuCOBOL Programmer's Guide: String Manipulation
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#UNSTRING|GnuCOBOL Programmer's Guide: UNSTRING
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#INSPECT|GnuCOBOL Programmer's Guide: INSPECT
+@@task
+<p>Đọc một dòng dạng <code>TEN,THANH-PHO</code>. In tên, thành phố (mỗi cái một dòng, đã bỏ khoảng trắng thừa), rồi số chữ <code>A</code> trong cả dòng theo <code>PIC Z9</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CHUOI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-NGAY     PIC X(10) VALUE "22-12-2026".
+       01  WS-KQ       PIC X(20) VALUE SPACES.
+       PROCEDURE DIVISION.
+           INSPECT WS-NGAY REPLACING ALL "-" BY "/".
+           STRING "NGAY " WS-NGAY DELIMITED BY SIZE INTO WS-KQ.
+           DISPLAY WS-KQ.
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI16.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-DONG     PIC X(40).
+       01  WS-TEN      PIC X(15).
+       01  WS-TP       PIC X(20).
+       01  WS-DEM      PIC 99 VALUE 0.
+       01  WS-DEM-IN   PIC Z9.
+       PROCEDURE DIVISION.
+           ACCEPT WS-DONG.
+      *    Tach va dem
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI16.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-DONG     PIC X(40).
+       01  WS-TEN      PIC X(15).
+       01  WS-TP       PIC X(20).
+       01  WS-DEM      PIC 99 VALUE 0.
+       01  WS-DEM-IN   PIC Z9.
+       PROCEDURE DIVISION.
+           ACCEPT WS-DONG.
+           UNSTRING WS-DONG DELIMITED BY ","
+               INTO WS-TEN WS-TP.
+           INSPECT WS-DONG TALLYING WS-DEM FOR ALL "A".
+           MOVE WS-DEM TO WS-DEM-IN.
+           DISPLAY FUNCTION TRIM(WS-TEN).
+           DISPLAY FUNCTION TRIM(WS-TP).
+           DISPLAY WS-DEM-IN.
+           STOP RUN.
+@@test-in
+AN,HA NOI
+@@test-out
+AN
+HA NOI
+ 2
+@@test-in
+LAN,DA NANG
+@@test-out
+LAN
+DA NANG
+ 3

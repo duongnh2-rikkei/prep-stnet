@@ -1,0 +1,57 @@
+@@theory
+<h2>Biến để tính và biến để in</h2>
+<p>Số dùng để tính (<code>PIC 9</code>) in ra trông thô: <code>0001500</code>. COBOL dùng một biến thứ hai có <strong>PICTURE định dạng</strong> (numeric edited). Bạn <code>MOVE</code> số sang biến đó rồi in.</p>
+<table><tr><th>Ký hiệu</th><th>Tác dụng</th><th>Ví dụ với 1500</th></tr>
+<tr><td><code>Z(5)9</code></td><td>thay số 0 đầu bằng khoảng trắng</td><td><code>  1500</code></td></tr>
+<tr><td><code>ZZ,ZZ9</code></td><td>thêm dấu phẩy phân nhóm</td><td><code> 1,500</code></td></tr>
+<tr><td><code>9(4).99</code></td><td>hiện dấu thập phân thật</td><td><code>1500.00</code></td></tr>
+<tr><td><code>-(5)9</code></td><td>hiện dấu trừ khi âm</td><td><code> -1500</code> (nếu âm)</td></tr></table>
+<p>Chữ <code>9</code> ở cuối bảo đảm số 0 vẫn hiện một chữ <code>0</code> thay vì để trống.</p>
+<pre><code>       01  WS-GIA      PIC 9(5)V99 VALUE 1500.5.
+       01  WS-GIA-IN   PIC ZZ,ZZ9.99.
+           MOVE WS-GIA TO WS-GIA-IN.
+           DISPLAY WS-GIA-IN.          *&gt; " 1,500.50"</code></pre>
+<p>Biến định dạng chỉ dùng để in, không nên dùng để tính tiếp.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#PICTURE|GnuCOBOL Programmer's Guide: PICTURE
+https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr30.pdf|IBM Enterprise COBOL for z/OS: Language Reference (PDF)
+@@task
+<p><code>WS-GIA</code> bằng 1500. Khai báo <code>WS-GIA-IN PIC ZZ,ZZ9</code> và in <code>GIA: </code> kèm giá đã định dạng. Kết quả có hai dấu cách trước <code>1,500</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FMT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-GIA      PIC 9(5)V99 VALUE 1500.5.
+       01  WS-GIA-IN   PIC ZZ,ZZ9.99.
+       01  WS-AM       PIC S9(4) VALUE -25.
+       01  WS-AM-IN    PIC -(4)9.
+       PROCEDURE DIVISION.
+           MOVE WS-GIA TO WS-GIA-IN.
+           MOVE WS-AM TO WS-AM-IN.
+           DISPLAY "GIA: " WS-GIA-IN.
+           DISPLAY "AM: " WS-AM-IN.
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI5.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-GIA      PIC 9(5) VALUE 1500.
+       PROCEDURE DIVISION.
+           DISPLAY "GIA: " WS-GIA.
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI5.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-GIA      PIC 9(5) VALUE 1500.
+       01  WS-GIA-IN   PIC ZZ,ZZ9.
+       PROCEDURE DIVISION.
+           MOVE WS-GIA TO WS-GIA-IN.
+           DISPLAY "GIA: " WS-GIA-IN.
+           STOP RUN.
+@@test-in
+@@test-out
+GIA:  1,500

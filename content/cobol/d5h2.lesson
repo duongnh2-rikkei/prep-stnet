@@ -1,0 +1,93 @@
+@@theory
+<h2>Khai báo bảng</h2>
+<pre><code>       01  WS-BANG.
+           05  WS-DIEM     PIC 99 OCCURS 5 TIMES.
+
+           MOVE 9 TO WS-DIEM(3).</code></pre>
+<p><code>OCCURS n TIMES</code> lặp một trường n lần. Chỉ số bắt đầu từ <strong>1</strong> và viết trong ngoặc tròn. Chỉ số có thể là số, biến hoặc biểu thức đơn giản như <code>WS-DIEM(WS-I + 1)</code>.</p>
+<h2>Bảng nhiều trường</h2>
+<pre><code>       01  WS-DS.
+           05  WS-SV       OCCURS 3 TIMES.
+               10  WS-TEN  PIC X(10).
+               10  WS-TB   PIC 9V9.</code></pre>
+<p>Truy cập bằng <code>WS-TEN(2)</code>.</p>
+<h2>Cẩn thận tràn chỉ số</h2>
+<p>Truy cập ngoài phạm vi có thể đọc hay ghi vào biến khác mà không báo lỗi (mặc định trình biên dịch không kiểm tra). Giữ điều kiện vòng lặp khớp với số trong <code>OCCURS</code>.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#OCCURS|GnuCOBOL Programmer's Guide: OCCURS
+https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr30.pdf|IBM Enterprise COBOL for z/OS: Language Reference (PDF)
+@@task
+<p>Đọc 5 số (tối đa 3 chữ số) vào bảng, in theo thứ tự <strong>ngược</strong>, mỗi số một dòng với <code>PIC ZZ9</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MANG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-BANG.
+           05  WS-TEN  PIC X(5) OCCURS 3 TIMES.
+       01  WS-I        PIC 9.
+       PROCEDURE DIVISION.
+           MOVE "AN"   TO WS-TEN(1).
+           MOVE "BINH" TO WS-TEN(2).
+           MOVE "CHI"  TO WS-TEN(3).
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
+               DISPLAY WS-I ". " WS-TEN(WS-I)
+           END-PERFORM.
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI14.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-BANG.
+           05  WS-SO   PIC 999 OCCURS 5 TIMES.
+       01  WS-I        PIC S9.
+       01  WS-IN       PIC ZZ9.
+       PROCEDURE DIVISION.
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+               ACCEPT WS-SO(WS-I)
+           END-PERFORM.
+      *    In nguoc
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI14.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-BANG.
+           05  WS-SO   PIC 999 OCCURS 5 TIMES.
+       01  WS-I        PIC S9.
+       01  WS-IN       PIC ZZ9.
+       PROCEDURE DIVISION.
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+               ACCEPT WS-SO(WS-I)
+           END-PERFORM.
+           PERFORM VARYING WS-I FROM 5 BY -1 UNTIL WS-I < 1
+               MOVE WS-SO(WS-I) TO WS-IN
+               DISPLAY WS-IN
+           END-PERFORM.
+           STOP RUN.
+@@test-in
+1
+2
+3
+4
+5
+@@test-out
+  5
+  4
+  3
+  2
+  1
+@@test-in
+100
+20
+3
+40
+500
+@@test-out
+500
+ 40
+  3
+ 20
+100

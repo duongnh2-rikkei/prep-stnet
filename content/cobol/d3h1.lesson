@@ -1,0 +1,63 @@
+@@theory
+<h2>Nhận dữ liệu với ACCEPT</h2>
+<p><code>ACCEPT biến</code> đọc một dòng từ bàn phím. Trên trang này, bạn điền trước vào ô <strong>Dữ liệu nhập</strong>, mỗi <code>ACCEPT</code> lấy một dòng theo thứ tự.</p>
+<pre><code>           ACCEPT WS-TEN.
+           ACCEPT WS-TUOI.</code></pre>
+<p><code>ACCEPT</code> còn lấy được thông tin hệ thống:</p>
+<pre><code>           ACCEPT WS-HOM-NAY FROM DATE YYYYMMDD.
+           ACCEPT WS-GIO FROM TIME.</code></pre>
+<h2>DISPLAY nâng cao</h2>
+<p>Ghép nhiều giá trị trên một dòng. Thêm <code>WITH NO ADVANCING</code> để không xuống dòng.</p>
+<pre><code>           DISPLAY "TEN: " WITH NO ADVANCING.
+           DISPLAY WS-TEN.</code></pre>
+<p>Biến chữ in đủ độ dài, kể cả khoảng trắng đệm. Dùng <code>FUNCTION TRIM(WS-TEN)</code> để bỏ khoảng trắng thừa khi cần ghép chữ phía sau.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#ACCEPT|GnuCOBOL Programmer's Guide: ACCEPT
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#DISPLAY|GnuCOBOL Programmer's Guide: DISPLAY
+@@task
+<p>Đọc tên (tối đa 10 ký tự) rồi đến thành phố (tối đa 15 ký tự). In một dòng: <code>TÊN SONG O THÀNH-PHỐ</code>, ví dụ <code>AN SONG O HA NOI</code>. Dùng <code>FUNCTION TRIM</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NHAP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-TEN      PIC X(10).
+       PROCEDURE DIVISION.
+           ACCEPT WS-TEN.
+           DISPLAY "CHAO " FUNCTION TRIM(WS-TEN) "!".
+           STOP RUN.
+@@example-stdin
+AN
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI7.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-TEN      PIC X(10).
+       01  WS-TP       PIC X(15).
+       PROCEDURE DIVISION.
+      *    Nhap va in
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI7.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-TEN      PIC X(10).
+       01  WS-TP       PIC X(15).
+       PROCEDURE DIVISION.
+           ACCEPT WS-TEN.
+           ACCEPT WS-TP.
+           DISPLAY FUNCTION TRIM(WS-TEN) " SONG O "
+               FUNCTION TRIM(WS-TP).
+           STOP RUN.
+@@test-in
+AN
+HA NOI
+@@test-out
+AN SONG O HA NOI
+@@test-in
+BINH
+DA NANG
+@@test-out
+BINH SONG O DA NANG

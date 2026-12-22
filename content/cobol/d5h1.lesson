@@ -1,0 +1,86 @@
+@@theory
+<h2>Ba dạng lặp</h2>
+<pre><code>           PERFORM 3 TIMES
+               DISPLAY "A"
+           END-PERFORM.
+
+           PERFORM UNTIL WS-HET = "Y"
+               ...
+           END-PERFORM.
+
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I &gt; 5
+               DISPLAY WS-I
+           END-PERFORM.</code></pre>
+<p><code>UNTIL</code> là điều kiện <strong>dừng</strong>, ngược với <code>while</code> ở nhiều ngôn ngữ. Điều kiện được kiểm tra <em>trước</em> mỗi vòng; thêm <code>WITH TEST AFTER</code> để chạy ít nhất một lần.</p>
+<h2>Bẫy lặp vô hạn</h2>
+<p><code>WS-I PIC 9</code> chỉ chứa 0–9. Khi 9 + 1, nó thành 0, nên <code>UNTIL WS-I &gt; 9</code> không bao giờ đúng. Biến đếm phải chứa được giá trị làm điều kiện dừng đúng. Khi đếm lùi xuống dưới 0, cần <code>PIC S99</code>.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#PERFORM|GnuCOBOL Programmer's Guide: PERFORM
+https://github.com/openmainframeproject/cobol-programming-course/tree/master/COBOL%20Programming%20Course%20%232%20-%20Learning%20COBOL|Open Mainframe Project: COBOL Course #2, Learning COBOL
+@@task
+<p>Đọc N từ 1 đến 9, in bảng nhân của N từ 1 đến 9. Thừa số thứ hai và kết quả dùng <code>PIC Z9</code>. Dòng đầu khi N = 3: <code>3 x  1 =  3</code> (hai dấu cách trước <code>1</code> và <code>3</code>).</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LAP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-I        PIC 99.
+       PROCEDURE DIVISION.
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+               DISPLAY "LAN " WS-I
+           END-PERFORM.
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI13.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-N        PIC 9.
+       01  WS-I        PIC 99.
+       01  WS-I-IN     PIC Z9.
+       01  WS-KQ       PIC Z9.
+       PROCEDURE DIVISION.
+           ACCEPT WS-N.
+      *    Viet vong lap
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI13.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-N        PIC 9.
+       01  WS-I        PIC 99.
+       01  WS-I-IN     PIC Z9.
+       01  WS-KQ       PIC Z9.
+       PROCEDURE DIVISION.
+           ACCEPT WS-N.
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 9
+               MOVE WS-I TO WS-I-IN
+               COMPUTE WS-KQ = WS-N * WS-I
+               DISPLAY WS-N " x " WS-I-IN " = " WS-KQ
+           END-PERFORM.
+           STOP RUN.
+@@test-in
+3
+@@test-out
+3 x  1 =  3
+3 x  2 =  6
+3 x  3 =  9
+3 x  4 = 12
+3 x  5 = 15
+3 x  6 = 18
+3 x  7 = 21
+3 x  8 = 24
+3 x  9 = 27
+@@test-in
+9
+@@test-out
+9 x  1 =  9
+9 x  2 = 18
+9 x  3 = 27
+9 x  4 = 36
+9 x  5 = 45
+9 x  6 = 54
+9 x  7 = 63
+9 x  8 = 72
+9 x  9 = 81

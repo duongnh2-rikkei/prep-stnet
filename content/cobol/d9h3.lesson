@@ -1,0 +1,94 @@
+@@theory
+<h2>Một request web</h2>
+<p>Trình duyệt gửi <strong>phương thức</strong> (<code>GET</code> để xem, <code>POST</code> để gửi dữ liệu), <strong>đường dẫn</strong>, các header (trong đó có <strong>cookie</strong>) và có thể có nội dung.</p>
+<h2>CGI</h2>
+<p>Với CGI, máy chủ web chạy chương trình của bạn một lần cho mỗi request. Thông tin request nằm trong biến môi trường, nội dung nằm ở đầu vào chuẩn, còn trang trả về được in ra đầu ra chuẩn.</p>
+<pre><code>accept phuong-thuc from environment "REQUEST_METHOD"
+display "Content-Type: text/html"
+display x"0A" with no advancing       *&gt; dong trong ket thuc header
+display "&lt;h1&gt;Xin chao&lt;/h1&gt;"</code></pre>
+<h2>Dữ liệu form</h2>
+<p>Form gửi dạng <code>ten=An+Van&amp;tuoi=20</code>: dấu cách thành <code>+</code>, ký tự đặc biệt thành <code>%XX</code> (mã hex). Xem <code>form-field</code> trong <code>http.cob</code>.</p>
+<h2>Chống chèn HTML (XSS)</h2>
+<p>Mọi dữ liệu do người dùng nhập phải được đổi <code>&amp; &lt; &gt; "</code> thành <code>&amp;amp; &amp;lt; &amp;gt; &amp;quot;</code> trước khi in ra trang. Nếu không, họ chèn được mã script.</p>
+@@sources
+https://datatracker.ietf.org/doc/html/rfc3875|RFC 3875: The Common Gateway Interface
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview|MDN: Overview of HTTP
+https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html|OWASP: Cross Site Scripting Prevention
+@@task
+<p>Đọc một giá trị form (không có khoảng trắng, tối đa 40 ký tự). Đổi <code>+</code> thành dấu cách, đổi <code>&lt;</code> thành <code>&amp;lt;</code> và <code>&gt;</code> thành <code>&amp;gt;</code>, rồi in ra.</p>
+@@example
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. cgi.
+data division.
+working-storage section.
+01 phuong-thuc pic x(8).
+01 v           pic x(20).
+procedure division.
+    display "REQUEST_METHOD" upon environment-name.
+    display "GET" upon environment-value.
+    accept phuong-thuc from environment "REQUEST_METHOD".
+    display "METHOD: " function trim(phuong-thuc).
+    accept v.
+    inspect v replacing all "+" by " ".
+    display "GIA TRI: " function trim(v).
+    stop run.
+@@example-stdin
+An+Van
+@@starter
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 v    pic x(40).
+01 kq   pic x(200) value spaces.
+01 i    pic 99.
+01 n    pic 99.
+01 vt   pic 999 value 1.
+procedure division.
+    accept v.
+    move function length(function trim(v)) to n.
+    *> Doi + va escape < >, ghep vao kq
+    display function trim(kq).
+    stop run.
+@@solution
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 v    pic x(40).
+01 kq   pic x(200) value spaces.
+01 i    pic 99.
+01 n    pic 99.
+01 vt   pic 999 value 1.
+procedure division.
+    accept v.
+    move function length(function trim(v)) to n.
+    perform varying i from 1 by 1 until i > n
+        evaluate v(i:1)
+            when "+"
+                add 1 to vt
+            when "<"
+                string "&lt;" delimited by size into kq
+                    with pointer vt
+            when ">"
+                string "&gt;" delimited by size into kq
+                    with pointer vt
+            when other
+                string v(i:1) delimited by size into kq
+                    with pointer vt
+        end-evaluate
+    end-perform.
+    display function trim(kq).
+    stop run.
+@@test-in
+a+<b>+c
+@@test-out
+a &lt;b&gt; c
+@@test-in
+<script>x
+@@test-out
+&lt;script&gt;x

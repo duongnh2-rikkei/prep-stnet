@@ -1,0 +1,97 @@
+@@theory
+<h2>libpq</h2>
+<p><strong>libpq</strong> là thư viện C của PostgreSQL. COBOL gọi nó như mọi hàm C. <code>db.cob</code> làm theo thứ tự:</p>
+<table><tr><th>Hàm</th><th>Việc làm</th></tr>
+<tr><td><code>PQconnectdb</code></td><td>mở kết nối, trả về con trỏ</td></tr>
+<tr><td><code>PQexecParams</code></td><td>chạy câu SQL với tham số <code>$1</code>…</td></tr>
+<tr><td><code>PQresultStatus</code></td><td>thành công hay lỗi</td></tr>
+<tr><td><code>PQntuples</code></td><td>số dòng kết quả</td></tr>
+<tr><td><code>PQgetvalue</code></td><td>con trỏ tới giá trị ở (dòng, cột), đếm từ 0</td></tr></table>
+<h2>Mảng con trỏ tham số</h2>
+<p><code>PQexecParams</code> nhận một mảng địa chỉ, mỗi phần tử trỏ tới một chuỗi kết thúc bằng <code>x"00"</code>. Vì vậy <code>db.cob</code> dùng <code>set value-ptr(i) to address of db-param(i)</code>.</p>
+<h2>Đọc kết quả</h2>
+<p>Chương trình gọi đặt <code>db-row</code>, <code>db-col</code> (đếm từ 1), rồi <code>call "db-get"</code> và nhận <code>db-value</code>. Lặp từ dòng 1 đến <code>db-rows</code>.</p>
+@@sources
+https://www.postgresql.org/docs/current/libpq-exec.html|PostgreSQL: libpq Command Execution Functions
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#CALL|GnuCOBOL Programmer's Guide: CALL
+@@task
+<p>Mô phỏng xử lý kết quả truy vấn. Đọc số dòng N, rồi N dòng dạng <code>bai|nguon</code> (nguồn là <code>auto</code> hoặc <code>manual</code>). In mỗi dòng dạng <code>bai=nguon</code>, cuối cùng in <code>AUTO: x</code> và <code>TAY: y</code> (một chữ số).</p>
+@@example
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. ketqua.
+data division.
+working-storage section.
+01 dong  pic x(30) value "d1h1|auto".
+01 bai   pic x(8).
+01 nguon pic x(8).
+procedure division.
+    unstring dong delimited by "|" into bai nguon.
+    display "BAI " function trim(bai).
+    display "NGUON " function trim(nguon).
+    stop run.
+@@starter
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 so-dong pic 9.
+01 r       pic 99.
+01 dong    pic x(30).
+01 bai     pic x(8).
+01 nguon   pic x(8).
+01 so-auto pic 9 value 0.
+01 so-tay  pic 9 value 0.
+procedure division.
+    accept so-dong.
+    *> Lap qua tung dong ket qua
+    stop run.
+@@solution
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. bai.
+data division.
+working-storage section.
+01 so-dong pic 9.
+01 r       pic 99.
+01 dong    pic x(30).
+01 bai     pic x(8).
+01 nguon   pic x(8).
+01 so-auto pic 9 value 0.
+01 so-tay  pic 9 value 0.
+procedure division.
+    accept so-dong.
+    perform varying r from 1 by 1 until r > so-dong
+        accept dong
+        unstring dong delimited by "|" into bai nguon
+        display function trim(bai) "=" function trim(nguon)
+        if nguon = "auto"
+            add 1 to so-auto
+        else
+            add 1 to so-tay
+        end-if
+    end-perform.
+    display "AUTO: " so-auto.
+    display "TAY: " so-tay.
+    stop run.
+@@test-in
+2
+d1h1|auto
+d1h2|manual
+@@test-out
+d1h1=auto
+d1h2=manual
+AUTO: 1
+TAY: 1
+@@test-in
+3
+d2h1|auto
+d2h2|auto
+d9h1|auto
+@@test-out
+d2h1=auto
+d2h2=auto
+d9h1=auto
+AUTO: 3
+TAY: 0

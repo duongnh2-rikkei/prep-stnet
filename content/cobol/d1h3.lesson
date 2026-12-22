@@ -1,0 +1,43 @@
+@@theory
+<h2>Định dạng cố định (fixed format)</h2>
+<p>COBOL sinh ra thời thẻ đục lỗ 80 cột, nên vị trí ký tự trên dòng có ý nghĩa.</p>
+<table><tr><th>Cột</th><th>Tên</th><th>Dùng cho</th></tr>
+<tr><td>1–6</td><td>Số thứ tự</td><td>Thường để trống</td></tr>
+<tr><td>7</td><td>Chỉ thị</td><td><code>*</code> chú thích, <code>-</code> nối dòng</td></tr>
+<tr><td>8–11</td><td>Vùng A</td><td>DIVISION, SECTION, tên đoạn, mức <code>01</code></td></tr>
+<tr><td>12–72</td><td>Vùng B</td><td>Câu lệnh</td></tr>
+<tr><td>73–80</td><td>Bỏ qua</td><td>Ký tự ở đây bị trình biên dịch bỏ đi</td></tr></table>
+<p>Trong trình soạn thảo có các vạch mờ đánh dấu cột. Phím <kbd>Tab</kbd> nhảy đến cột chuẩn bằng khoảng trắng.</p>
+<h2>Dấu chấm</h2>
+<p>Dấu <code>.</code> kết thúc một câu. Tiêu đề DIVISION, khai báo biến và câu lệnh cuối đoạn đều cần dấu chấm. Thiếu dấu chấm là lỗi rất phổ biến.</p>
+<h2>Đọc thông báo lỗi</h2>
+<pre><code>program.cbl:5: error: syntax error, unexpected STOP</code></pre>
+<p>Số <code>5</code> là dòng mà trình biên dịch <em>phát hiện</em> lỗi. Nguyên nhân thường nằm ở dòng đó hoặc <strong>ngay dòng trước</strong>. Sửa lỗi đầu tiên trước, vì các lỗi sau thường là hệ quả.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#Format-of-Program-Source-Lines|GnuCOBOL Programmer's Guide: Format of Program Source Lines
+https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr30.pdf|IBM Enterprise COBOL for z/OS: Language Reference (PDF)
+@@task
+<p>Chương trình có vài lỗi. Bấm <strong>Chạy</strong>, đọc thông báo, sửa để in <code>DA SUA XONG</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COT.
+      * Dong nay la chu thich vi co dau * o cot 7.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "VUNG B BAT DAU TU COT 12".
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI3.
+       PROCEDURE DIVISION
+           DISPLAY "DA SUA XONG.
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI3.
+       PROCEDURE DIVISION.
+           DISPLAY "DA SUA XONG".
+           STOP RUN.
+@@test-in
+@@test-out
+DA SUA XONG

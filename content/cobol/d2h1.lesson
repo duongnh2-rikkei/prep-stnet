@@ -1,0 +1,58 @@
+@@theory
+<h2>Khai báo biến</h2>
+<p>Mỗi biến gồm <strong>số mức</strong>, tên, mệnh đề <code>PICTURE</code> (viết tắt <code>PIC</code>) và có thể có <code>VALUE</code>. Mức <code>01</code> là biến độc lập.</p>
+<pre><code>       01  WS-TEN      PIC X(10) VALUE "AN".
+       01  WS-TUOI     PIC 99    VALUE 20.
+       01  WS-DIEM     PIC 9V9   VALUE 8.5.</code></pre>
+<table><tr><th>Ký hiệu</th><th>Ý nghĩa</th></tr>
+<tr><td><code>X</code></td><td>một ký tự bất kỳ</td></tr>
+<tr><td><code>A</code></td><td>chữ cái hoặc khoảng trắng</td></tr>
+<tr><td><code>9</code></td><td>một chữ số</td></tr>
+<tr><td><code>S</code></td><td>số có dấu</td></tr>
+<tr><td><code>V</code></td><td>vị trí dấu thập phân ngầm</td></tr></table>
+<p><code>X(10)</code> là viết gọn của mười chữ <code>X</code>.</p>
+<h2>Kích thước cố định</h2>
+<p>Biến COBOL có độ dài cố định. Gán chuỗi ngắn hơn thì phần dư là khoảng trắng, dài hơn thì bị <strong>cắt bên phải</strong>. Số ngắn hơn được đệm <code>0</code> bên trái: <code>PIC 9(4) VALUE 7</code> in ra <code>0007</code>.</p>
+<p><code>V</code> không chiếm chỗ trong bộ nhớ: <code>9V9</code> chứa 8.5 bằng hai chữ số <code>85</code>.</p>
+<p>Luôn khởi tạo biến bằng <code>VALUE</code> hoặc <code>MOVE</code> trước khi dùng.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#PICTURE|GnuCOBOL Programmer's Guide: PICTURE
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#DATA-DIVISION|GnuCOBOL Programmer's Guide: DATA DIVISION
+https://github.com/openmainframeproject/cobol-programming-course/tree/master/COBOL%20Programming%20Course%20%232%20-%20Learning%20COBOL|Open Mainframe Project: COBOL Course #2, Learning COBOL
+@@task
+<p>Khai báo <code>WS-TEN</code> (10 ký tự, giá trị <code>AN</code>) và <code>WS-TUOI</code> (2 chữ số, giá trị <code>20</code>), rồi in:</p><pre>TEN: AN
+TUOI: 20</pre>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BIEN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-SO       PIC 9(4) VALUE 7.
+       01  WS-CAT      PIC X(3) VALUE "COBOL".
+       PROCEDURE DIVISION.
+           DISPLAY "SO: " WS-SO.
+           DISPLAY "BI CAT: " WS-CAT.
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI4.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+      *    Khai bao bien o day
+       PROCEDURE DIVISION.
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI4.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-TEN      PIC X(10) VALUE "AN".
+       01  WS-TUOI     PIC 99    VALUE 20.
+       PROCEDURE DIVISION.
+           DISPLAY "TEN: " WS-TEN.
+           DISPLAY "TUOI: " WS-TUOI.
+           STOP RUN.
+@@test-in
+@@test-out
+TEN: AN
+TUOI: 20

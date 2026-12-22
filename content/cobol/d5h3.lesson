@@ -1,0 +1,89 @@
+@@theory
+<h2>INDEXED BY và SEARCH</h2>
+<pre><code>       01  WS-BANG.
+           05  WS-HANG OCCURS 3 TIMES INDEXED BY IX.
+               10  WS-MA   PIC X(3).
+               10  WS-GIA  PIC 9(5).
+
+           SET IX TO 1.
+           SEARCH WS-HANG
+               AT END  DISPLAY "KHONG CO"
+               WHEN WS-MA(IX) = WS-TIM
+                   DISPLAY WS-GIA(IX)
+           END-SEARCH.</code></pre>
+<p><code>IX</code> là <strong>index</strong>: không khai báo riêng, chỉ đổi giá trị bằng <code>SET</code> (hoặc <code>PERFORM VARYING</code>). <code>SEARCH</code> duyệt tuần tự từ vị trí hiện tại của index, nên phải <code>SET IX TO 1</code> trước.</p>
+<h2>SEARCH ALL</h2>
+<p>Tìm nhị phân, nhanh hơn nhiều với bảng lớn, nhưng bảng phải khai báo <code>ASCENDING KEY</code> và dữ liệu thực sự được sắp xếp. Điều kiện chỉ được so bằng trên khóa.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#SEARCH|GnuCOBOL Programmer's Guide: SEARCH
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#SEARCH-ALL|GnuCOBOL Programmer's Guide: SEARCH ALL
+@@task
+<p>Bảng giá có sẵn. Đọc một mã hàng, in <code>GIA: </code> kèm giá theo <code>PIC Z(4)9</code>, hoặc <code>KHONG CO</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TIM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-DL       PIC X(9) VALUE "AAABBBCCC".
+       01  WS-BANG REDEFINES WS-DL.
+           05  WS-MA   PIC XXX OCCURS 3 TIMES INDEXED BY IX.
+       PROCEDURE DIVISION.
+           SET IX TO 1.
+           SEARCH WS-MA
+               AT END DISPLAY "KHONG CO"
+               WHEN WS-MA(IX) = "BBB" DISPLAY "TIM THAY"
+           END-SEARCH.
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI15.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+      *    Moi muc: ma 3 ky tu, gia 5 chu so
+       01  WS-DL       PIC X(24)
+               VALUE "BUT00005VO 00012CAP00250".
+       01  WS-BANG REDEFINES WS-DL.
+           05  WS-HANG OCCURS 3 TIMES INDEXED BY IX.
+               10  WS-MA   PIC X(3).
+               10  WS-GIA  PIC 9(5).
+       01  WS-TIM      PIC X(3).
+       01  WS-IN       PIC Z(4)9.
+       PROCEDURE DIVISION.
+           ACCEPT WS-TIM.
+      *    Tim bang SEARCH
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI15.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-DL       PIC X(24)
+               VALUE "BUT00005VO 00012CAP00250".
+       01  WS-BANG REDEFINES WS-DL.
+           05  WS-HANG OCCURS 3 TIMES INDEXED BY IX.
+               10  WS-MA   PIC X(3).
+               10  WS-GIA  PIC 9(5).
+       01  WS-TIM      PIC X(3).
+       01  WS-IN       PIC Z(4)9.
+       PROCEDURE DIVISION.
+           ACCEPT WS-TIM.
+           SET IX TO 1.
+           SEARCH WS-HANG
+               AT END DISPLAY "KHONG CO"
+               WHEN WS-MA(IX) = WS-TIM
+                   MOVE WS-GIA(IX) TO WS-IN
+                   DISPLAY "GIA: " WS-IN
+           END-SEARCH.
+           STOP RUN.
+@@test-in
+CAP
+@@test-out
+GIA:   250
+@@test-in
+VO
+@@test-out
+GIA:    12
+@@test-in
+XYZ
+@@test-out
+KHONG CO

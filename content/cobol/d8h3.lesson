@@ -1,0 +1,103 @@
+@@theory
+<h2>Copybook</h2>
+<p>Copybook là file chứa đoạn khai báo dùng lại. <code>copy "ten.cpy".</code> chèn nội dung file vào đúng vị trí đó khi biên dịch. Website có <code>common.cpy</code>, <code>db.cpy</code>, <code>form.cpy</code>…</p>
+<p>Trang thực hành có sẵn hai copybook:</p>
+<pre><code>*&gt; hocvien.cpy              *&gt; thongbao.cpy
+01 HV-INFO.                  01 TB-CHAO pic x(20) value "XIN CHAO".
+   05 HV-TEN  pic x(10).     01 TB-HET  pic x(20) value "TAM BIET".
+   05 HV-DIEM pic 99.</code></pre>
+<h2>EXTERNAL</h2>
+<p><code>01 ten-bien external</code> nghĩa là mọi chương trình khai báo cùng tên đó dùng <strong>chung một vùng nhớ</strong>, không cần truyền qua <code>CALL ... USING</code>. Kết hợp với copybook để mọi nơi khai báo giống hệt nhau. Website dùng cách này cho thông tin request.</p>
+<h2>Nhiều chương trình trong một file</h2>
+<p>Mỗi chương trình bắt đầu bằng <code>identification division</code> và kết thúc bằng <code>end program ten.</code> Mỗi chương trình có biến riêng.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#COPY|GnuCOBOL Programmer's Guide: COPY
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#EXTERNAL-Data-Items|GnuCOBOL Programmer's Guide: EXTERNAL Data Items
+@@task
+<p>Đọc tên rồi đọc điểm vào các trường của <code>hocvien.cpy</code>. Chép điểm sang biến <code>external</code> tên <code>diem-chung</code>. Chương trình con <code>in-diem</code> (đã viết sẵn) sẽ in điểm. Bạn cần thêm <code>copy</code> và hoàn thiện chương trình chính để in <code>TEN: ...</code> rồi gọi <code>in-diem</code>.</p>
+@@example
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. chinh.
+data division.
+working-storage section.
+copy "thongbao.cpy".
+01 dem external pic 9.
+procedure division.
+    move 3 to dem.
+    display function trim(tb-chao).
+    call "xem".
+    stop run.
+end program chinh.
+
+identification division.
+program-id. xem.
+data division.
+working-storage section.
+01 dem external pic 9.
+procedure division.
+    display "DEM = " dem.
+    goback.
+end program xem.
+@@starter
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. chinh.
+data division.
+working-storage section.
+*> copy hocvien.cpy o day
+01 diem-chung external pic 99.
+procedure division.
+    accept hv-ten.
+    accept hv-diem.
+    *> in TEN, chep diem, goi in-diem
+    stop run.
+end program chinh.
+
+identification division.
+program-id. in-diem.
+data division.
+working-storage section.
+01 diem-chung external pic 99.
+procedure division.
+    display "DIEM: " diem-chung.
+    goback.
+end program in-diem.
+@@solution
+       >>SOURCE FORMAT IS FREE
+identification division.
+program-id. chinh.
+data division.
+working-storage section.
+copy "hocvien.cpy".
+01 diem-chung external pic 99.
+procedure division.
+    accept hv-ten.
+    accept hv-diem.
+    display "TEN: " function trim(hv-ten).
+    move hv-diem to diem-chung.
+    call "in-diem".
+    stop run.
+end program chinh.
+
+identification division.
+program-id. in-diem.
+data division.
+working-storage section.
+01 diem-chung external pic 99.
+procedure division.
+    display "DIEM: " diem-chung.
+    goback.
+end program in-diem.
+@@test-in
+AN
+9
+@@test-out
+TEN: AN
+DIEM: 09
+@@test-in
+BINH
+10
+@@test-out
+TEN: BINH
+DIEM: 10

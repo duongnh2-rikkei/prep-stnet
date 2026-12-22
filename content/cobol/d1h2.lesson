@@ -1,0 +1,56 @@
+@@theory
+<h2>Chương trình chia thành 4 DIVISION</h2>
+<p>Mọi chương trình COBOL được tổ chức theo thứ bậc: DIVISION → SECTION → đoạn (paragraph) → câu (sentence) → lệnh (statement). Bốn DIVISION luôn theo đúng thứ tự dưới đây.</p>
+<table><tr><th>DIVISION</th><th>Trả lời câu hỏi</th><th>Nội dung chính</th></tr>
+<tr><td><code>IDENTIFICATION</code></td><td>Chương trình này là gì?</td><td><code>PROGRAM-ID</code>, bắt buộc</td></tr>
+<tr><td><code>ENVIRONMENT</code></td><td>Dùng file, thiết bị nào?</td><td>Khai báo file (<code>SELECT</code>)</td></tr>
+<tr><td><code>DATA</code></td><td>Có dữ liệu gì?</td><td><code>WORKING-STORAGE</code>, <code>FILE</code>, <code>LINKAGE SECTION</code></td></tr>
+<tr><td><code>PROCEDURE</code></td><td>Làm gì?</td><td>Các lệnh thực thi</td></tr></table>
+<p>Khác với nhiều ngôn ngữ, dữ liệu phải được <strong>khai báo trước, tách riêng</strong> khỏi phần lệnh. <code>ENVIRONMENT</code> và <code>DATA</code> có thể bỏ qua nếu không dùng đến.</p>
+<pre><code>       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAU.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-CHAO     PIC X(10) VALUE "CHAO BAN".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY WS-CHAO.
+           STOP RUN.</code></pre>
+<p><code>WS-CHAO</code> là một biến, <code>MAIN-PARA</code> là tên đoạn do bạn đặt. Tiền tố <code>WS-</code> là quy ước cho biến trong <code>WORKING-STORAGE</code>.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#Divisions-Organize-Programs|GnuCOBOL Programmer's Guide: Divisions Organize Programs
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#IDENTIFICATION-DIVISION|GnuCOBOL Programmer's Guide: IDENTIFICATION DIVISION
+https://github.com/openmainframeproject/cobol-programming-course/tree/master/COBOL%20Programming%20Course%20%232%20-%20Learning%20COBOL|Open Mainframe Project: COBOL Course #2, Learning COBOL
+@@task
+<p>Chương trình thiếu hai dòng tiêu đề nên không biên dịch được. Thêm <code>DATA DIVISION.</code> và <code>PROCEDURE DIVISION.</code> vào đúng chỗ để in <code>CHAO BAN</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAU.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-TEN      PIC X(10) VALUE "COBOL".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "XIN CHAO " WS-TEN.
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI2.
+       WORKING-STORAGE SECTION.
+       01  WS-CHAO     PIC X(10) VALUE "CHAO BAN".
+       MAIN-PARA.
+           DISPLAY WS-CHAO.
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-CHAO     PIC X(10) VALUE "CHAO BAN".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY WS-CHAO.
+           STOP RUN.
+@@test-in
+@@test-out
+CHAO BAN

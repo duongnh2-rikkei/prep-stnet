@@ -1,0 +1,125 @@
+@@theory
+<h2>Mẫu chương trình báo cáo kinh điển</h2>
+<p>Phần lớn chương trình COBOL trong doanh nghiệp theo một khuôn: <strong>mở file → đọc bản ghi đầu → lặp (xử lý, đọc tiếp) → in tổng → đóng</strong>.</p>
+<pre><code>           OPEN INPUT DS.
+           PERFORM DOC.
+           PERFORM UNTIL HET-FILE
+               PERFORM XU-LY
+               PERFORM DOC
+           END-PERFORM.
+           PERFORM IN-TONG.
+           CLOSE DS.</code></pre>
+<p>Đọc trước vòng lặp ("priming read") giúp xử lý đúng cả file rỗng. Kết hợp mức 88 cho cờ hết file làm điều kiện đọc rõ nghĩa.</p>
+<p>Bản ghi độ dài cố định được mô tả bằng dữ liệu nhóm: mỗi trường một vị trí, không cần tách chuỗi.</p>
+<h2>Đã xong khóa học, học gì tiếp?</h2>
+<p>Trên mainframe: JCL, VSAM, DB2 và CICS. Open Mainframe Project có khóa nâng cao miễn phí.</p>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#READ|GnuCOBOL Programmer's Guide: READ
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#Condition-Names|GnuCOBOL Programmer's Guide: Condition Names
+https://github.com/openmainframeproject/cobol-programming-course/tree/master/COBOL%20Programming%20Course%20%233%20-%20Advanced%20Topics|Open Mainframe Project: COBOL Course #3, Advanced Topics
+@@task
+<p>Đọc số dòng N, rồi N bản ghi dạng 5 ký tự tên hàng + 4 chữ số số tiền (ví dụ <code>BUT  0015</code>). Ghi vào file, đọc lại và in mỗi mặt hàng: tên, dấu cách, tiền theo <code>PIC Z,ZZ9</code>. Cuối cùng in <code>TONG: </code> theo <code>PIC ZZ,ZZ9</code> và <code>LON NHAT: </code> theo <code>PIC Z,ZZ9</code>.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BANGHI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-REC.
+           05  WS-TEN  PIC X(5).
+           05  WS-TIEN PIC 9(4).
+       PROCEDURE DIVISION.
+           MOVE "BUT  0015" TO WS-REC.
+           DISPLAY WS-TEN " = " WS-TIEN.
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI21.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DS ASSIGN TO "ban.txt"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DS.
+       01  DS-REC.
+           05  DS-TEN  PIC X(5).
+           05  DS-TIEN PIC 9(4).
+       WORKING-STORAGE SECTION.
+       01  WS-N        PIC 99.
+       PROCEDURE DIVISION.
+           ACCEPT WS-N.
+      *    Ghi file, doc lai, in bao cao
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI21.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT DS ASSIGN TO "ban.txt"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  DS.
+       01  DS-REC.
+           05  DS-TEN  PIC X(5).
+           05  DS-TIEN PIC 9(4).
+       WORKING-STORAGE SECTION.
+       01  WS-N        PIC 99.
+       01  WS-CO       PIC X VALUE "N".
+           88  HET-FILE    VALUE "Y".
+       01  WS-TONG     PIC 9(5) VALUE 0.
+       01  WS-MAX      PIC 9(4) VALUE 0.
+       01  WS-IN       PIC Z,ZZ9.
+       01  WS-TONG-IN  PIC ZZ,ZZ9.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           ACCEPT WS-N.
+           OPEN OUTPUT DS.
+           PERFORM WS-N TIMES
+               ACCEPT DS-REC
+               WRITE DS-REC
+           END-PERFORM.
+           CLOSE DS.
+           OPEN INPUT DS.
+           PERFORM DOC.
+           PERFORM UNTIL HET-FILE
+               PERFORM XU-LY
+               PERFORM DOC
+           END-PERFORM.
+           CLOSE DS.
+           MOVE WS-TONG TO WS-TONG-IN.
+           DISPLAY "TONG: " WS-TONG-IN.
+           MOVE WS-MAX TO WS-IN.
+           DISPLAY "LON NHAT: " WS-IN.
+           STOP RUN.
+       DOC.
+           READ DS
+               AT END SET HET-FILE TO TRUE
+           END-READ.
+       XU-LY.
+           MOVE DS-TIEN TO WS-IN.
+           DISPLAY DS-TEN " " WS-IN.
+           ADD DS-TIEN TO WS-TONG.
+           IF DS-TIEN > WS-MAX
+               MOVE DS-TIEN TO WS-MAX
+           END-IF.
+@@test-in
+3
+BUT  0015
+VO   1200
+CAP  0250
+@@test-out
+BUT      15
+VO    1,200
+CAP     250
+TONG:  1,465
+LON NHAT: 1,200
+@@test-in
+1
+THUOC0009
+@@test-out
+THUOC     9
+TONG:      9
+LON NHAT:     9

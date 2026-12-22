@@ -1,0 +1,83 @@
+@@theory
+<h2>Biên dịch được chưa phải là đúng</h2>
+<p>Lỗi logic không có thông báo: chương trình chạy nhưng ra kết quả sai. Các nguyên nhân hay gặp trong COBOL:</p>
+<table><tr><th>Triệu chứng</th><th>Nguyên nhân thường gặp</th></tr>
+<tr><td>Số lớn bị cụt đầu</td><td>Biến nhận thiếu chữ số</td></tr>
+<tr><td>Mất phần thập phân</td><td>Thiếu <code>V</code> hoặc <code>ROUNDED</code></td></tr>
+<tr><td>Thiếu hoặc thừa một vòng</td><td>Điều kiện <code>UNTIL</code> dùng <code>=</code> thay vì <code>&gt;</code></td></tr>
+<tr><td>Tổng sai từ đầu</td><td>Biến cộng dồn không có <code>VALUE 0</code></td></tr>
+<tr><td>Lệnh chạy dù điều kiện sai</td><td>Dấu chấm đặt nhầm trong <code>IF</code></td></tr></table>
+<h2>Cách tìm lỗi</h2>
+<ol><li>Chạy với dữ liệu nhỏ, tính tay kết quả mong đợi.</li>
+<li>Chèn <code>DISPLAY</code> in giá trị biến trong từng vòng.</li>
+<li>Thử giá trị biên: 0, 1, số lớn nhất.</li></ol>
+@@sources
+https://gnucobol.sourceforge.io/HTML/gnucobpg.html#COMPUTE|GnuCOBOL Programmer's Guide: COMPUTE
+https://github.com/openmainframeproject/cobol-programming-course/tree/master/COBOL%20Programming%20Course%20%234%20-%20Testing|Open Mainframe Project: COBOL Course #4, Testing
+@@task
+<p>Chương trình phải tính trung bình 4 số (tối đa 3 chữ số), làm tròn 2 chữ số thập phân, in <code>TB: </code> theo <code>PIC ZZ9.99</code>. Nó đang có <strong>ba lỗi logic</strong>. Tìm và sửa.</p>
+@@example
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEBUG1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-I        PIC 99.
+       01  WS-TONG     PIC 999 VALUE 0.
+       PROCEDURE DIVISION.
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
+               ADD WS-I TO WS-TONG
+               DISPLAY "I=" WS-I " TONG=" WS-TONG
+           END-PERFORM.
+           STOP RUN.
+@@starter
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI19.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-I        PIC 99.
+       01  WS-SO       PIC 999.
+       01  WS-TONG     PIC 999 VALUE 0.
+       01  WS-TB       PIC 999V99.
+       01  WS-IN       PIC ZZ9.99.
+       PROCEDURE DIVISION.
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I = 4
+               ACCEPT WS-SO
+               ADD WS-SO TO WS-TONG
+           END-PERFORM.
+           COMPUTE WS-TB = WS-TONG / 4.
+           MOVE WS-TB TO WS-IN.
+           DISPLAY "TB: " WS-IN.
+           STOP RUN.
+@@solution
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAI19.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-I        PIC 99.
+       01  WS-SO       PIC 999.
+       01  WS-TONG     PIC 9(4) VALUE 0.
+       01  WS-TB       PIC 999V99.
+       01  WS-IN       PIC ZZ9.99.
+       PROCEDURE DIVISION.
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+               ACCEPT WS-SO
+               ADD WS-SO TO WS-TONG
+           END-PERFORM.
+           COMPUTE WS-TB ROUNDED = WS-TONG / 4.
+           MOVE WS-TB TO WS-IN.
+           DISPLAY "TB: " WS-IN.
+           STOP RUN.
+@@test-in
+10
+20
+30
+41
+@@test-out
+TB:  25.25
+@@test-in
+900
+900
+900
+900
+@@test-out
+TB: 900.00
