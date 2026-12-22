@@ -1,10 +1,25 @@
 # CobolLab
 
-Website học code với máy chủ viết bằng GnuCOBOL. Khóa đầu tiên: COBOL cấp tốc, 10 ngày × 3 giờ (30 phần). Ngày 8–10 dạy những gì cần để đọc mã nguồn này.
+Website học COBOL cho người mới, với máy chủ **cũng được viết bằng COBOL**.
 
-## Chạy (chỉ cần Docker)
+- Lộ trình cấp tốc 10 ngày × 3 giờ (30 phần). Ngày 8–10 dạy những gì cần để đọc mã nguồn này.
+- Mỗi phần có lý thuyết kèm nguồn trích dẫn và bài thực hành chạy ngay trên trình duyệt, chấm tự động.
+- Theo dõi tiến độ trên Dashboard, hoặc tự đánh dấu phần đã học.
 
-```powershell
+## Công nghệ
+
+- **Ứng dụng web:** GnuCOBOL (CGI), Nginx, fcgiwrap; giao diện HTML, CSS, JavaScript thuần
+- **Cơ sở dữ liệu:** PostgreSQL 18, gọi qua libpq
+- **Chạy code người học:** container riêng, không có mạng, giới hạn tài nguyên
+- **Triển khai:** Docker Compose
+
+## Cài đặt và chạy
+
+Yêu cầu: Git và Docker (có Compose).
+
+```sh
+git clone https://github.com/duongnh2-rikkei/prep-stnet.git
+cd prep-stnet
 docker compose up -d --build
 ```
 
