@@ -1,22 +1,62 @@
 @@theory
 <h2>Chương trình chia thành 4 DIVISION</h2>
-<p>Mọi chương trình COBOL được tổ chức theo thứ bậc: DIVISION → SECTION → đoạn (paragraph) → câu (sentence) → lệnh (statement). Bốn DIVISION luôn theo đúng thứ tự dưới đây.</p>
-<table><tr><th>DIVISION</th><th>Trả lời câu hỏi</th><th>Nội dung chính</th></tr>
-<tr><td><code>IDENTIFICATION</code></td><td>Chương trình này là gì?</td><td><code>PROGRAM-ID</code>, bắt buộc</td></tr>
-<tr><td><code>ENVIRONMENT</code></td><td>Dùng file, thiết bị nào?</td><td>Khai báo file (<code>SELECT</code>)</td></tr>
-<tr><td><code>DATA</code></td><td>Có dữ liệu gì?</td><td><code>WORKING-STORAGE</code>, <code>FILE</code>, <code>LINKAGE SECTION</code></td></tr>
-<tr><td><code>PROCEDURE</code></td><td>Làm gì?</td><td>Các lệnh thực thi</td></tr></table>
-<p>Khác với nhiều ngôn ngữ, dữ liệu phải được <strong>khai báo trước, tách riêng</strong> khỏi phần lệnh. <code>ENVIRONMENT</code> và <code>DATA</code> có thể bỏ qua nếu không dùng đến.</p>
+<p>Bốn DIVISION là <strong>bốn phần lớn của một chương trình COBOL</strong>. Chúng nằm ngay trong file mã nguồn, mỗi phần bắt đầu bằng một dòng tiêu đề và luôn theo đúng thứ tự dưới đây.</p>
+<table><tr><th>DIVISION</th><th>Trả lời câu hỏi</th><th>Nội dung chính</th><th>Bắt buộc?</th></tr>
+<tr><td><code>IDENTIFICATION</code></td><td>Chương trình tên gì?</td><td><code>PROGRAM-ID</code></td><td>Có</td></tr>
+<tr><td><code>ENVIRONMENT</code></td><td>Chạy trên máy nào, dùng file nào?</td><td>Khai báo máy, file (<code>SELECT</code>)</td><td>Không</td></tr>
+<tr><td><code>DATA</code></td><td>Dùng những biến nào?</td><td><code>FILE</code>, <code>WORKING-STORAGE</code>, <code>LINKAGE SECTION</code></td><td>Không, nếu không có biến</td></tr>
+<tr><td><code>PROCEDURE</code></td><td>Làm những việc gì?</td><td>Các lệnh thực thi</td><td>Cần có để chương trình làm việc</td></tr></table>
+<p>Khác với nhiều ngôn ngữ, dữ liệu phải được <strong>khai báo trước, tách riêng</strong> khỏi phần lệnh. Bên trong DIVISION có thể có SECTION, đoạn (paragraph), câu và lệnh.</p>
+<h2>Cú pháp</h2>
+<p>Đây là khung để xem vị trí, không cần dùng hết các SECTION. Với định dạng cố định, tên DIVISION và SECTION bắt đầu từ <strong>cột 8</strong>, câu lệnh từ <strong>cột 12</strong>.</p>
 <pre><code>       IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAU.
+       PROGRAM-ID. ten-chuong-trinh.
+
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.      *&gt; thong tin ve may
+       INPUT-OUTPUT SECTION.       *&gt; khai bao file
+
+       DATA DIVISION.
+       FILE SECTION.               *&gt; cau truc dong trong file
+       WORKING-STORAGE SECTION.    *&gt; bien cua chuong trinh
+       LINKAGE SECTION.            *&gt; tham so nhan tu noi goi
+
+       PROCEDURE DIVISION.
+           cac cau lenh.
+           STOP RUN.</code></pre>
+<h2>Ví dụ đủ bốn phần</h2>
+<p>Chương trình tính tiền mua bút. Sang tab <em>Thực hành</em>, chép đoạn này vào ô code rồi bấm chạy (không cần nộp bài).</p>
+<pre><code>       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TINH-TIEN.
+
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. MAY-CUA-TOI.
+
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  WS-CHAO     PIC X(10) VALUE "CHAO BAN".
+       01  TEN-HANG     PIC X(10)  VALUE "BUT BI".
+       01  SO-LUONG     PIC 9(3)   VALUE 3.
+       01  DON-GIA      PIC 9(5)   VALUE 5000.
+       01  THANH-TIEN   PIC 9(7).
+       01  IN-TIEN      PIC Z,ZZZ,ZZ9.
+
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           DISPLAY WS-CHAO.
+       BAT-DAU.
+           COMPUTE THANH-TIEN = SO-LUONG * DON-GIA.
+           MOVE THANH-TIEN TO IN-TIEN.
+           DISPLAY "HANG: " TEN-HANG.
+           DISPLAY "SO LUONG: " SO-LUONG.
+           DISPLAY "THANH TIEN: " IN-TIEN.
            STOP RUN.</code></pre>
-<p><code>WS-CHAO</code> là một biến, <code>MAIN-PARA</code> là tên đoạn do bạn đặt. Tiền tố <code>WS-</code> là quy ước cho biến trong <code>WORKING-STORAGE</code>.</p>
+<p>Kết quả:</p>
+<pre><code>HANG: BUT BI
+SO LUONG: 003
+THANH TIEN:    15,000</code></pre>
+<ul><li><code>IDENTIFICATION</code> đặt tên chương trình là <code>TINH-TIEN</code>.</li>
+<li><code>ENVIRONMENT</code> ở đây chỉ để minh họa. Bỏ cả phần này, chương trình vẫn chạy như cũ.</li>
+<li><code>DATA</code> khai báo biến: <code>PIC X</code> là chữ, <code>PIC 9</code> là số, <code>PIC Z</code> để in số đẹp.</li>
+<li><code>PROCEDURE</code> tính, chuyển sang dạng in, rồi hiển thị. <code>BAT-DAU</code> là tên đoạn do bạn đặt.</li></ul>
 @@sources
 https://gnucobol.sourceforge.io/HTML/gnucobpg.html#Divisions-Organize-Programs|GnuCOBOL Programmer's Guide: Divisions Organize Programs
 https://gnucobol.sourceforge.io/HTML/gnucobpg.html#IDENTIFICATION-DIVISION|GnuCOBOL Programmer's Guide: IDENTIFICATION DIVISION
@@ -25,13 +65,27 @@ https://github.com/openmainframeproject/cobol-programming-course/tree/master/COB
 <p>Chương trình thiếu hai dòng tiêu đề nên không biên dịch được. Thêm <code>DATA DIVISION.</code> và <code>PROCEDURE DIVISION.</code> vào đúng chỗ để in <code>CHAO BAN</code>.</p>
 @@example
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAU.
+       PROGRAM-ID. TINH-TIEN.
+
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. MAY-CUA-TOI.
+
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  WS-TEN      PIC X(10) VALUE "COBOL".
+       01  TEN-HANG     PIC X(10)  VALUE "BUT BI".
+       01  SO-LUONG     PIC 9(3)   VALUE 3.
+       01  DON-GIA      PIC 9(5)   VALUE 5000.
+       01  THANH-TIEN   PIC 9(7).
+       01  IN-TIEN      PIC Z,ZZZ,ZZ9.
+
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           DISPLAY "XIN CHAO " WS-TEN.
+       BAT-DAU.
+           COMPUTE THANH-TIEN = SO-LUONG * DON-GIA.
+           MOVE THANH-TIEN TO IN-TIEN.
+           DISPLAY "HANG: " TEN-HANG.
+           DISPLAY "SO LUONG: " SO-LUONG.
+           DISPLAY "THANH TIEN: " IN-TIEN.
            STOP RUN.
 @@starter
        IDENTIFICATION DIVISION.
