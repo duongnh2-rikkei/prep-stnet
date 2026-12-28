@@ -47,6 +47,7 @@ procedure division using code-text code-len input-text input-len.
         delimited by size into shell-line
     call "SYSTEM" using shell-line
     perform read-response
+    move spaces to shell-line
     string "rm -rf " work-dir delimited by size into shell-line
     call "SYSTEM" using shell-line
     move 0 to return-code
