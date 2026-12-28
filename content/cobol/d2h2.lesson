@@ -1,4 +1,19 @@
 @@theory
+<h2>Lệnh MOVE</h2>
+<p><code>MOVE</code> <strong>chép giá trị</strong> vào một biến. Tên lệnh là "di chuyển" nhưng giá trị gốc vẫn còn nguyên. Nó tương đương phép gán <code>a = b</code> ở nhiều ngôn ngữ, nhưng viết theo chiều ngược lại: nguồn trước, đích sau.</p>
+<pre><code>           MOVE nguon TO dich.
+           MOVE "AN" TO TEN.           *&gt; chep mot chuoi
+           MOVE 25 TO TUOI.            *&gt; chep mot so
+           MOVE GOC TO A B.            *&gt; chep vao nhieu bien
+           MOVE SPACES TO TEN.         *&gt; xoa trang
+           MOVE ZEROS TO A.            *&gt; dua ve 0</code></pre>
+<p><code>MOVE</code> tự đổi giá trị theo <code>PIC</code> của biến <strong>nhận</strong>:</p>
+<table><tr><th>Biến nhận</th><th>Chép vào</th><th>Kết quả</th></tr>
+<tr><td><code>PIC X(6)</code></td><td><code>"AN"</code></td><td><code>AN</code> và 4 dấu cách ở bên phải</td></tr>
+<tr><td><code>PIC 9(5)</code></td><td><code>25</code></td><td><code>00025</code>, đệm số 0 bên trái</td></tr>
+<tr><td><code>PIC X(5)</code></td><td><code>"NGUYEN VAN"</code></td><td><code>NGUYE</code>, mất phần cuối</td></tr>
+<tr><td><code>PIC 9(2)</code></td><td><code>123</code></td><td><code>23</code>, mất phần đầu</td></tr></table>
+<p>Khi biến nhận có <code>PIC</code> định dạng, <code>MOVE</code> cũng làm luôn việc định dạng, như phần dưới đây.</p>
 <h2>Biến để tính và biến để in</h2>
 <p>Số dùng để tính (<code>PIC 9</code>) in ra trông thô: <code>0001500</code>. COBOL dùng một biến thứ hai có <strong>PICTURE định dạng</strong> (numeric edited). Bạn <code>MOVE</code> số sang biến đó rồi in.</p>
 <table><tr><th>Ký hiệu</th><th>Tác dụng</th><th>Ví dụ với 1500</th></tr>

@@ -1,20 +1,48 @@
 @@theory
 <h2>Khai báo biến</h2>
-<p>Mỗi biến gồm <strong>số mức</strong>, tên, mệnh đề <code>PICTURE</code> (viết tắt <code>PIC</code>) và có thể có <code>VALUE</code>. Mức <code>01</code> là biến độc lập.</p>
-<pre><code>       01  WS-TEN      PIC X(10) VALUE "AN".
-       01  WS-TUOI     PIC 99    VALUE 20.
-       01  WS-DIEM     PIC 9V9   VALUE 8.5.</code></pre>
-<table><tr><th>Ký hiệu</th><th>Ý nghĩa</th></tr>
-<tr><td><code>X</code></td><td>một ký tự bất kỳ</td></tr>
-<tr><td><code>A</code></td><td>chữ cái hoặc khoảng trắng</td></tr>
-<tr><td><code>9</code></td><td>một chữ số</td></tr>
-<tr><td><code>S</code></td><td>số có dấu</td></tr>
-<tr><td><code>V</code></td><td>vị trí dấu thập phân ngầm</td></tr></table>
+<p>Khai báo biến trong COBOL trông giống một bảng vì mỗi dòng gồm <strong>các phần theo cùng một thứ tự</strong>:</p>
+<table><tr><th>Số mức</th><th>Tên biến</th><th>Kiểu và độ dài</th><th>Giá trị đầu</th><th>Kết thúc</th></tr>
+<tr><td><code>05</code></td><td><code>HO-TEN</code></td><td><code>PIC X(10)</code></td><td><code>VALUE "AN"</code></td><td><code>.</code></td></tr></table>
+<pre><code>       01  SINH-VIEN.
+           05  HO-TEN      PIC X(10)   VALUE "AN".
+           05  TUOI        PIC 9(2)    VALUE 20.
+           05  DIEM        PIC 9(2)V9  VALUE 8.5.</code></pre>
+<ul><li><strong>Số mức:</strong> <code>01</code> là ngoài cùng. <code>05</code> là phần con của <code>01</code> phía trên, số lớn hơn nghĩa là nằm sâu hơn. Biến có phần con gọi là <strong>biến nhóm</strong> và không có <code>PIC</code>.</li>
+<li><strong>Tên biến:</strong> do bạn đặt, gồm chữ, số và dấu gạch nối.</li>
+<li><strong><code>PICTURE</code> (viết tắt <code>PIC</code>):</strong> biến chứa gì, dài bao nhiêu.</li>
+<li><strong><code>VALUE</code>:</strong> giá trị ban đầu, có thể bỏ. Chữ để trong dấu nháy, số thì không.</li></ul>
+<table><tr><th>Ký hiệu</th><th>Ý nghĩa</th><th>Ví dụ</th></tr>
+<tr><td><code>X</code></td><td>một ký tự bất kỳ</td><td><code>X(10)</code>: 10 ký tự</td></tr>
+<tr><td><code>A</code></td><td>chữ cái hoặc khoảng trắng</td><td><code>A(5)</code></td></tr>
+<tr><td><code>9</code></td><td>một chữ số</td><td><code>9(2)</code>: từ 00 đến 99</td></tr>
+<tr><td><code>S</code></td><td>số có dấu</td><td><code>S9(4)</code></td></tr>
+<tr><td><code>V</code></td><td>vị trí dấu thập phân ngầm</td><td><code>9(2)V9</code>: 08.5</td></tr>
+<tr><td><code>Z</code></td><td>chữ số, ẩn số 0 ở đầu khi in</td><td><code>Z9.9</code></td></tr></table>
 <p><code>X(10)</code> là viết gọn của mười chữ <code>X</code>.</p>
 <h2>Kích thước cố định</h2>
-<p>Biến COBOL có độ dài cố định. Gán chuỗi ngắn hơn thì phần dư là khoảng trắng, dài hơn thì bị <strong>cắt bên phải</strong>. Số ngắn hơn được đệm <code>0</code> bên trái: <code>PIC 9(4) VALUE 7</code> in ra <code>0007</code>.</p>
-<p><code>V</code> không chiếm chỗ trong bộ nhớ: <code>9V9</code> chứa 8.5 bằng hai chữ số <code>85</code>.</p>
+<p>Biến COBOL có độ dài cố định. Gán chuỗi ngắn hơn thì phần dư là khoảng trắng. Số ngắn hơn được đệm <code>0</code> bên trái: <code>PIC 9(4) VALUE 7</code> in ra <code>0007</code>.</p>
+<p><code>V</code> không chiếm chỗ trong bộ nhớ: <code>9(2)V9</code> chứa 8.5 bằng ba chữ số <code>085</code>. Vì vậy <code>SINH-VIEN</code> là <strong>một dải 15 ô ký tự liền nhau</strong> (10 + 2 + 3), còn tên các phần con chỉ là tên đặt cho từng đoạn của dải đó.</p>
 <p>Luôn khởi tạo biến bằng <code>VALUE</code> hoặc <code>MOVE</code> trước khi dùng.</p>
+<h2>Các cột thẳng hàng có bắt buộc không?</h2>
+<p>Không. Các phần chỉ cần cách nhau <strong>ít nhất một dấu cách</strong>, hai dòng sau như nhau:</p>
+<pre><code>       01  TEN         PIC X(5)    VALUE "AN".
+       01 TEN PIC X(5) VALUE "AN".</code></pre>
+<p>COBOL nhận ra từng phần nhờ từ khóa và thứ tự, khác với Excel. Vị trí chỉ quan trọng ở cột 7 (chú thích), cột 8, cột 12 và giới hạn cột 72. Nên dùng dấu cách thay cho TAB, vì mỗi công cụ hiểu TAB rộng khác nhau và dễ làm lệch cột.</p>
+<h2>Gõ nhầm thì sao?</h2>
+<table><tr><th>Lỗi</th><th>Kết quả</th><th>Trình biên dịch có báo?</th></tr>
+<tr><td>Viết sai tên biến <code>TOUI</code> thay vì <code>TUOI</code></td><td><code>'TOUI' is not defined</code></td><td>Có</td></tr>
+<tr><td>Thiếu dấu chấm sau khai báo</td><td><code>syntax error</code>, thường báo ở dòng ngay sau</td><td>Có</td></tr>
+<tr><td>Đưa <code>"NGUYEN VAN"</code> vào <code>PIC X(5)</code></td><td><code>NGUYE</code>, mất phần <strong>cuối</strong></td><td><strong>Không</strong></td></tr>
+<tr><td>Đưa <code>123</code> vào <code>PIC 9(2)</code></td><td><code>23</code>, mất phần <strong>đầu</strong></td><td><strong>Không</strong></td></tr></table>
+<p>Hai lỗi cuối nguy hiểm nhất: chương trình vẫn chạy nhưng dữ liệu bị cắt. Cách tránh:</p>
+<ul><li>Khai báo đủ rộng cho giá trị dài nhất, lớn nhất có thể có.</li>
+<li>Khi tính toán, thêm <code>ON SIZE ERROR</code> để bắt tràn số.</li>
+<li>Đặt tên rõ ràng, canh cột đều để dễ nhìn ra chỗ lệch.</li>
+<li>Thử chương trình với giá trị dài nhất và lớn nhất.</li></ul>
+<p>Ví dụ bắt tràn số: <code>123</code> không vừa <code>PIC 9(2)</code> nên chương trình in thông báo thay vì cắt số.</p>
+<pre><code>           COMPUTE SO = 100 + 23
+               ON SIZE ERROR DISPLAY "SO QUA LON"
+           END-COMPUTE.</code></pre>
 @@sources
 https://gnucobol.sourceforge.io/HTML/gnucobpg.html#PICTURE|GnuCOBOL Programmer's Guide: PICTURE
 https://gnucobol.sourceforge.io/HTML/gnucobpg.html#DATA-DIVISION|GnuCOBOL Programmer's Guide: DATA DIVISION
@@ -27,11 +55,22 @@ TUOI: 20</pre>
        PROGRAM-ID. BIEN.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  WS-SO       PIC 9(4) VALUE 7.
-       01  WS-CAT      PIC X(3) VALUE "COBOL".
+       01  SINH-VIEN.
+           05  HO-TEN      PIC X(10)   VALUE "AN".
+           05  TUOI        PIC 9(2)    VALUE 20.
+           05  DIEM        PIC 9(2)V9  VALUE 8.5.
+       01  IN-DIEM         PIC Z9.9.
+       01  SO              PIC 9(2).
        PROCEDURE DIVISION.
-           DISPLAY "SO: " WS-SO.
-           DISPLAY "BI CAT: " WS-CAT.
+           DISPLAY "[" HO-TEN "]".
+           DISPLAY "TUOI: " TUOI.
+           DISPLAY "DIEM TRONG BO NHO: " DIEM.
+           MOVE DIEM TO IN-DIEM.
+           DISPLAY "DIEM KHI IN: " IN-DIEM.
+           DISPLAY "CA NHOM: [" SINH-VIEN "]".
+           COMPUTE SO = 100 + 23
+               ON SIZE ERROR DISPLAY "SO QUA LON"
+           END-COMPUTE.
            STOP RUN.
 @@starter
        IDENTIFICATION DIVISION.
