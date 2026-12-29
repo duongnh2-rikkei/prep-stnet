@@ -7,13 +7,47 @@
            END-EVALUATE.</code></pre>
 <p>Các <code>WHEN</code> được xét từ trên xuống, chỉ nhánh <strong>đầu tiên</strong> đúng được chạy, không cần <code>break</code>. Cũng có thể so một biến: <code>EVALUATE WS-THU</code> rồi <code>WHEN 1</code>, <code>WHEN 2 THRU 6</code>.</p>
 <h2>Mức 88: đặt tên cho điều kiện</h2>
+<p>Đây là thuật ngữ chính thức của COBOL: <strong>level-number 88</strong>, hay <strong>condition name</strong> (tên điều kiện). Tài liệu GnuCOBOL gọi là <em>88-Level Data Items</em>.</p>
+<p>Ý tưởng là đặt biệt danh cho một điều kiện. Thay vì viết <code>IF WS-DIEM &gt;= 5 AND WS-DIEM &lt;= 10</code>, ta khai báo một lần rồi chỉ cần viết <code>IF DAU</code>:</p>
+<pre><code>       01  WS-DIEM        PIC 99.
+           88  DAU        VALUE 5 THRU 10.
+           88  ROT        VALUE 0 THRU 4.</code></pre>
+<ul><li><code>DAU</code> <strong>không phải là biến</strong> và không chứa gì. Nó là câu hỏi đúng hoặc sai: <code>WS-DIEM</code> hiện có nằm trong khoảng 5 đến 10 không?</li>
+<li>Số 88 không phải độ sâu như <code>01</code>, <code>05</code>. Đó là con số đặc biệt dành riêng cho tên điều kiện.</li>
+<li>Dòng <code>88</code> luôn đi ngay dưới biến mà nó mô tả.</li></ul>
+<h2>Ví dụ chạy được</h2>
+<p>Sang tab <em>Thực hành</em>, chép đoạn này vào ô code, nhập một điểm vào ô dữ liệu cho <code>ACCEPT</code> rồi bấm chạy (không cần nộp bài).</p>
+<pre><code>       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MUC88.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-DIEM        PIC 99.
+           88  DAU        VALUE 5 THRU 10.
+           88  ROT        VALUE 0 THRU 4.
+       PROCEDURE DIVISION.
+           ACCEPT WS-DIEM.
+           IF DAU
+               DISPLAY WS-DIEM " LA DAU"
+           END-IF.
+           IF ROT
+               DISPLAY WS-DIEM " LA ROT"
+           END-IF.
+           IF NOT DAU AND NOT ROT
+               DISPLAY WS-DIEM " KHONG HOP LE"
+           END-IF.
+           STOP RUN.</code></pre>
+<table><tr><th>Nhập</th><th>Kết quả</th></tr>
+<tr><td><code>8</code></td><td><code>08 LA DAU</code></td></tr>
+<tr><td><code>4</code></td><td><code>04 LA ROT</code></td></tr>
+<tr><td><code>11</code></td><td><code>11 KHONG HOP LE</code></td></tr></table>
+<h2>Chiều ngược lại: SET</h2>
+<p><code>SET DAU TO TRUE.</code> gán cho <code>WS-DIEM</code> <strong>giá trị đầu tiên</strong> khai báo ở <code>DAU</code>, tức là 5. Lệnh này hợp nhất khi mỗi tên chỉ ứng với một giá trị:</p>
 <pre><code>       01  WS-MA           PIC X.
            88  LA-NAM          VALUE "M".
            88  LA-NU           VALUE "F".
 
-           IF LA-NAM DISPLAY "NAM" END-IF.
-           SET LA-NU TO TRUE.</code></pre>
-<p>Mức 88 không tạo biến mới, chỉ là tên cho một (hoặc nhiều) giá trị của biến cha. Code đọc rõ nghĩa hơn và giá trị chỉ khai báo ở một chỗ.</p>
+           SET LA-NU TO TRUE.          *&gt; WS-MA thanh "F"</code></pre>
+<p>Lợi ích: code dễ đọc, và khi quy định thay đổi (đậu từ 4 điểm) thì chỉ sửa dòng <code>88</code>.</p>
 @@sources
 https://gnucobol.sourceforge.io/HTML/gnucobpg.html#EVALUATE|GnuCOBOL Programmer's Guide: EVALUATE
 https://gnucobol.sourceforge.io/HTML/gnucobpg.html#Condition-Names|GnuCOBOL Programmer's Guide: Condition Names

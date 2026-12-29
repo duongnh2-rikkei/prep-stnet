@@ -1,19 +1,54 @@
 @@theory
-<h2>Đoạn (paragraph)</h2>
-<p>Một tên viết ở vùng A, theo sau là dấu chấm, mở đầu một đoạn. Đoạn kéo dài đến tên đoạn kế tiếp. <code>PERFORM tên-đoạn</code> chạy đoạn đó rồi <strong>quay lại</strong> lệnh ngay sau.</p>
-<pre><code>       PROCEDURE DIVISION.
-       MAIN-PARA.
+<h2>Đoạn (paragraph) là gì?</h2>
+<p><strong>Đoạn là một nhóm lệnh được đặt tên</strong>, còn <code>PERFORM</code> là "chạy nhóm lệnh đó rồi quay lại". Nó gần giống hàm ở ngôn ngữ khác, nhưng không có tham số và không trả về giá trị.</p>
+<h2>Ví dụ chạy được</h2>
+<p>Sang tab <em>Thực hành</em>, chép đoạn này vào ô code, nhập số lượng (ví dụ <code>3</code>) vào ô dữ liệu cho <code>ACCEPT</code> rồi bấm chạy (không cần nộp bài).</p>
+<pre><code>       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MUAHANG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-SL       PIC 99.
+       01  WS-TIEN     PIC 9(6).
+       PROCEDURE DIVISION.
+       CHINH.
+           DISPLAY "1. BAT DAU".
            PERFORM NHAP.
            PERFORM TINH.
-           PERFORM IN-RA.
+           PERFORM IN-KET-QUA.
+           DISPLAY "5. KET THUC".
            STOP RUN.
        NHAP.
-           ACCEPT WS-A.</code></pre>
-<p>Đây là cách chương trình COBOL thực tế được tổ chức: đoạn chính đọc như mục lục.</p>
-<h2>Lưu ý</h2>
-<ul><li>Luôn có <code>STOP RUN</code> (hoặc <code>GOBACK</code>) cuối đoạn chính. Nếu thiếu, chương trình "rơi" xuống và chạy tiếp các đoạn bên dưới.</li>
-<li>Mọi đoạn dùng chung biến trong <code>WORKING-STORAGE</code>, không có tham số.</li>
-<li><code>PERFORM A THRU C</code> chạy một dãy đoạn liên tiếp. Hạn chế dùng vì khó đọc.</li></ul>
+           DISPLAY "2. NHAP".
+           ACCEPT WS-SL.
+       TINH.
+           DISPLAY "3. TINH".
+           COMPUTE WS-TIEN = WS-SL * 5000.
+       IN-KET-QUA.
+           DISPLAY "4. TIEN: " WS-TIEN.</code></pre>
+<p>Kết quả khi nhập <code>3</code>:</p>
+<pre><code>1. BAT DAU
+2. NHAP
+3. TINH
+4. TIEN: 015000
+5. KET THUC</code></pre>
+<ul><li><code>CHINH</code>, <code>NHAP</code>, <code>TINH</code>, <code>IN-KET-QUA</code> là <strong>tên đoạn</strong> do bạn đặt. Tên viết từ cột 8 và có dấu chấm, lệnh bên trong viết từ cột 12.</li>
+<li>Một đoạn bắt đầu ở tên của nó và <strong>kết thúc khi gặp tên đoạn tiếp theo</strong>. Không có từ khóa đóng.</li>
+<li><code>PERFORM TINH</code> nhảy xuống <code>TINH</code>, chạy hết đoạn, rồi <strong>quay về</strong> lệnh ngay sau <code>PERFORM</code>.</li>
+<li>Đoạn chính đọc giống mục lục: nhập, tính, in. Chương trình COBOL thực tế thường được tổ chức như vậy.</li>
+<li>Mọi đoạn dùng chung biến trong <code>WORKING-STORAGE</code>.</li></ul>
+<h2>Vì sao phải có STOP RUN?</h2>
+<p>Nếu xóa dòng <code>STOP RUN</code> (hoặc <code>GOBACK</code>) ở đoạn chính, kết quả thành:</p>
+<pre><code>1. BAT DAU
+2. NHAP
+3. TINH
+4. TIEN: 015000
+5. KET THUC
+2. NHAP          (chay thua tu day)
+3. TINH
+4. TIEN: 000000</code></pre>
+<p>COBOL chạy <strong>từ trên xuống</strong>, và tên đoạn không phải là bức tường ngăn. Hết đoạn chính, chương trình "rơi" tiếp xuống các đoạn bên dưới. Tiền bằng 0 vì lần nhập thứ hai không còn dữ liệu.</p>
+<h2>PERFORM A THRU C</h2>
+<p>Lệnh này chạy liền một mạch từ đoạn <code>A</code> đến hết đoạn <code>C</code>. Ví dụ <code>PERFORM NHAP THRU IN-KET-QUA.</code> thay được ba lệnh <code>PERFORM</code> ở trên. Nên hạn chế dùng, vì ai đó chen thêm một đoạn vào giữa thì đoạn đó cũng bị chạy.</p>
 @@sources
 https://gnucobol.sourceforge.io/HTML/gnucobpg.html#PROCEDURE-DIVISION-Sections-and-Paragraphs|GnuCOBOL Programmer's Guide: Sections and Paragraphs
 https://gnucobol.sourceforge.io/HTML/gnucobpg.html#PERFORM|GnuCOBOL Programmer's Guide: PERFORM
